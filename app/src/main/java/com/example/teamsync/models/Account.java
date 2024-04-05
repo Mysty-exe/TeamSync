@@ -10,27 +10,34 @@ import com.example.teamsync.models.Team;
 import java.util.ArrayList;
 import java.util.UUID;
 
+import io.realm.RealmObject;
+import io.realm.annotations.PrimaryKey;
+
 public class Account implements Parcelable {
-    private String id = UUID.randomUUID().toString();
+    @PrimaryKey
+    private String id;
+    private String userId;
     private String fullName;
     private String email;
-    private String password;
     private String activeTeam;
     private String type;
     private ArrayList<String> teamIds = new ArrayList<>();
 
-    public Account(String name, String email, String password) {
+    public Account() {
+
+    }
+
+    public Account(String name, String email) {
         this.fullName = name;
         this.email = email;
-        this.password = password;
         this.type = "";
     }
 
     protected Account(Parcel in) {
         id = in.readString();
+        userId = in.readString();
         fullName = in.readString();
         email = in.readString();
-        password = in.readString();
         activeTeam = in.readString();
         type = in.readString();
         teamIds = in.createStringArrayList();
@@ -56,6 +63,14 @@ public class Account implements Parcelable {
         this.id = id;
     }
 
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
     public String getFullName() {
         return fullName;
     }
@@ -70,14 +85,6 @@ public class Account implements Parcelable {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public String getActiveTeam() {
@@ -114,9 +121,9 @@ public class Account implements Parcelable {
     @Override
     public void writeToParcel(@NonNull Parcel dest, int flags) {
         dest.writeString(id);
+        dest.writeString(userId);
         dest.writeString(fullName);
         dest.writeString(email);
-        dest.writeString(password);
         dest.writeString(activeTeam);
         dest.writeString(type);
         dest.writeList(teamIds);

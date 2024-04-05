@@ -9,6 +9,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Team;
@@ -58,51 +59,8 @@ public class HomePageActivity extends AppCompatActivity {
         return accounts;
     }
 
-    public static void addAccount(Account account) {
-        accounts.add(account);
-    }
-
-    public static boolean emailAlreadyRegistered(String email) {
-        for (Account a: accounts) {
-            if (a.getEmail().equals(email)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public static boolean accountExists(String email, String password) {
-        for (Account a: accounts) {
-            if (a.getEmail().equals(email)) {
-                if (a.getPassword().equals(password)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    public static Account getRequestedAccount(String email, String password) {
-        for (Account a: accounts) {
-            if (a.getEmail().equals(email)) {
-                if (a.getPassword().equals(password)) {
-                    return a;
-                }
-            }
-        }
-        return null;
-    }
-
-    public static void setAccounts(ArrayList<Account> accounts) {
-        HomePageActivity.accounts = accounts;
-    }
-
     public static Account getCurrentAcc() {
         return HomePageActivity.currentAcc;
-    }
-
-    public static void setCurrentAcc(Account currentAcc) {
-        HomePageActivity.currentAcc = currentAcc;
     }
 
     public static void clearCurrentAcc() {
@@ -120,22 +78,14 @@ public class HomePageActivity extends AppCompatActivity {
 
         sharedPrefs = getSharedPreferences("Data", MODE_PRIVATE);
         String accountJson = sharedPrefs.getString("Account", null);
-        String accountsJson = sharedPrefs.getString("Accounts", null);
-        String teamsJson = sharedPrefs.getString("Teams", null);
-        ArrayList<Account> accounts = gson.fromJson(accountsJson, new TypeToken<ArrayList<Account>>(){}.getType());
-        ArrayList<Team> teams = gson.fromJson(teamsJson, new TypeToken<ArrayList<Team>>(){}.getType());
+//        String idJson = sharedPrefs.getString("Id", null);
 
-        if (accountJson != null) {
-            Account account = gson.fromJson(accountJson, Account.class);
-            setCurrentAcc(account);
-            Log.d("TAG", "" + accountJson);
-            startActivity(new Intent(this, MainActivity.class));
-            finish();
-        } if (accountsJson != null) {
-            setAccounts(accounts);
-        } if (teamsJson != null) {
-            setTeams(teams);
-        }
+//        if (accountJson != null) {
+//            Account account = gson.fromJson(accountJson, Account.class);
+//            Database.setCurrentAcc(account);
+//            startActivity(new Intent(this, MainActivity.class));
+//            finish();
+//        }
 
         signupBtn = findViewById(R.id.signupStartBtn);
         loginBtn = findViewById(R.id.loginStartBtn);
@@ -145,6 +95,7 @@ public class HomePageActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent myIntent = new Intent(HomePageActivity.this, SignupActivity.class);
                 startActivity(myIntent);
+                finish();
             }
         });
         
@@ -153,6 +104,7 @@ public class HomePageActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent myIntent = new Intent(HomePageActivity.this, LoginActivity.class);
                 startActivity(myIntent);
+                finish();
             }
         });
     }

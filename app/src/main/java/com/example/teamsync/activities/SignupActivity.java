@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.fragments.credentialsFragment;
 import com.example.teamsync.fragments.homeFragment;

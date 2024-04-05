@@ -3,23 +3,26 @@ package com.example.teamsync.fragments;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.HomePageActivity;
-import com.example.teamsync.activities.LoginActivity;
 import com.example.teamsync.activities.SignupActivity;
 import com.example.teamsync.models.Account;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import org.bson.Document;
+import org.bson.types.ObjectId;
+
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 public class credentialsFragment extends Fragment {
@@ -45,27 +48,24 @@ public class credentialsFragment extends Fragment {
         nextBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                boolean error = false;
+                AtomicBoolean error = new AtomicBoolean(false);
                 if (Objects.requireNonNull(fullNameTxt.getText()).toString().trim().isEmpty() || !validName(fullNameTxt.getText().toString().trim())) {
                     fullNameTxt.setError("Invalid Name");
-                    error = true;
+                    error.set(true);
                 } else {
                     fullNameTxt.setError(null);
                 }
 
                 if (Objects.requireNonNull(emailTxt.getText()).toString().isEmpty() || !validEmail(emailTxt.getText().toString())) {
                     emailTxt.setError("Invalid Email");
-                    error = true;
-                } else if (HomePageActivity.emailAlreadyRegistered(emailTxt.getText().toString())) {
-                    emailTxt.setError("This Email is already registered");
-                    error = true;
+                    error.set(true);
                 } else {
                     emailTxt.setError(null);
                 }
 
                 if ((Objects.requireNonNull(passwordTxt.getText()).toString().isEmpty()) || !validPassword(passwordTxt.getText().toString())) {
                     passwordTxt.setError("Invalid Password");
-                    error = true;
+                    error.set(true);
                 } else {
                     passwordTxt.setError(null);
                     password.setEndIconVisible(true);
@@ -73,25 +73,35 @@ public class credentialsFragment extends Fragment {
 
                 if (!Objects.requireNonNull(rePasswordTxt.getText()).toString().equals(passwordTxt.getText().toString())) {
                     rePasswordTxt.setError("You must re-enter your Password");
-                    error = true;
+                    error.set(true);
                 }
                 else {
                     rePasswordTxt.setError(null);
                     rePassword.setEndIconVisible(true);
                 }
 
-                if (error) {
+                String name = fullNameTxt.getText().toString();
+                String email = emailTxt.getText().toString();
+                String password = passwordTxt.getText().toString();
+
+                Database.app.getEmailPassword().registerUserAsync(email, password, it -> {
+                    if (it.isSuccess()) {
+                        Log.i("Database", "Successfully Registered the User.");
+
+                        Account account = new Account(name, email);
+                        Database.addNewAccount(account);
+                    } else {
+                        Log.e("Database", "Error Registering the User, " + it.getError().toString());
+                        emailTxt.setError("This Email is already registered");
+                        error.set(true);
+                    }
+                });
+
+                if (error.get()) {
                     return;
                 }
 
-                Account account = new Account(fullNameTxt.getText().toString(), emailTxt.getText().toString(), passwordTxt.getText().toString());
-
-                Fragment fragment = new userAvatarFragment();
-                Bundle args = new Bundle();
-                args.putParcelable("Account", account);
-                fragment.setArguments(args);
-
-                ((SignupActivity) getActivity()).replaceFragment(fragment, true);
+                ((SignupActivity) requireActivity()).replaceFragment(new userAvatarFragment(), true);
             }
         });
 

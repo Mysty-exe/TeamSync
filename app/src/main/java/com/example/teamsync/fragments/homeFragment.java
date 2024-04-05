@@ -122,12 +122,6 @@ public class homeFragment extends Fragment {
         return view;
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        team = HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam());
-    }
-
     private final Runnable runnable = new Runnable() {
         @Override
         public void run() {

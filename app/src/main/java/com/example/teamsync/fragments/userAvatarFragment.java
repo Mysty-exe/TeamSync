@@ -29,9 +29,6 @@ public class userAvatarFragment extends Fragment {
 
         view = inflater.inflate(R.layout.fragment_user_avatar, container, false);
 
-        Bundle bundle = getArguments();
-        Account account = bundle.getParcelable("Account");
-
         addAvatarImg = view.findViewById(R.id.addAvatarImg);
         nextBtn = view.findViewById(R.id.nextBtn);
         
@@ -45,12 +42,7 @@ public class userAvatarFragment extends Fragment {
         nextBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Fragment fragment = new userTypeFragment();
-                Bundle args = new Bundle();
-                args.putParcelable("Account", account);
-                fragment.setArguments(args);
-
-                ((SignupActivity) getActivity()).replaceFragment(fragment, true);
+                ((SignupActivity) getActivity()).replaceFragment(new userTypeFragment(), true);
             }
         });
         

@@ -18,7 +18,9 @@ import android.view.View;
 import android.widget.PopupMenu;
 import android.widget.RelativeLayout;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
+import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Team;
 import com.example.teamsync.adapters.TeamsRecViewAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -43,10 +45,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        HomePageActivity.getCurrentAcc().setActiveTeam(null);
         teamsRecView = findViewById(R.id.teamsRecView);
 
-        adapter.setTeamIds(HomePageActivity.getCurrentAcc().getTeamIds());
+        adapter.setTeamIds(Database.getCurrentAcc().getTeamIds());
         teamsRecView.setAdapter(adapter);
         teamsRecView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -117,15 +118,14 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
         SharedPreferences sharedPrefs = getSharedPreferences("Data", MODE_PRIVATE);
         SharedPreferences.Editor prefsEditor = sharedPrefs.edit();
-        String accountsJson = gson.toJson(HomePageActivity.getAccounts());
-        String teamsJson = gson.toJson(HomePageActivity.getTeams());
-        prefsEditor.putString("Accounts", accountsJson);
-        prefsEditor.putString("Teams", teamsJson);
         if (HomePageActivity.getCurrentAcc() != null) {
-            String accountJson = gson.toJson(HomePageActivity.getCurrentAcc());
+            String accountJson = gson.toJson(Database.getCurrentAcc());
+            String idJson = gson.toJson(Database.app.currentUser().getId());
             prefsEditor.putString("Account", accountJson);
+            prefsEditor.putString("Id", idJson);
         } else {
             prefsEditor.remove("Account");
+            prefsEditor.remove("Id");
         }
         prefsEditor.apply();
     }
@@ -133,14 +133,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        adapter.setTeamIds(HomePageActivity.getCurrentAcc().getTeamIds());
+        adapter.setTeamIds(Database.getCurrentAcc().getTeamIds());
         checkTeams();
     }
 
     public void addTeam(Team team) {
-        ArrayList<String> teamIds = HomePageActivity.getCurrentAcc().getTeamIds();
+        ArrayList<String> teamIds = Database.getCurrentAcc().getTeamIds();
         teamIds.add(team.getId());
-        HomePageActivity.getCurrentAcc().setTeamIds(teamIds);
+        Database.getCurrentAcc().setTeamIds(teamIds);
 
         ArrayList<Team> teams = HomePageActivity.getTeams();
         teams.add(team);
@@ -159,8 +159,8 @@ public class MainActivity extends AppCompatActivity {
 
     public void checkTeams() {
         RelativeLayout notFoundGroup = findViewById(R.id.notFoundGroup);
-        if (HomePageActivity.getCurrentAcc() != null) {
-            if (HomePageActivity.getCurrentAcc().getTeamIds().isEmpty()) {
+        if (Database.getCurrentAcc() != null) {
+            if (Database.getCurrentAcc().getTeamIds().isEmpty()) {
                 notFoundGroup.setVisibility(View.VISIBLE);
             } else {
                 notFoundGroup.setVisibility(View.GONE);

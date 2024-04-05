@@ -6,14 +6,15 @@ import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
-import com.example.teamsync.activities.HomePageActivity;
 import com.example.teamsync.activities.LoginActivity;
 import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.models.Account;
@@ -33,8 +34,6 @@ public class userTypeFragment extends Fragment {
 
         view = inflater.inflate(R.layout.fragment_user_type, container, false);
 
-        Bundle bundle = getArguments();
-        Account account = bundle.getParcelable("Account");
 
         coachCardLayout = view.findViewById(R.id.coachCardLayout);
         playerCardLayout = view.findViewById(R.id.playerCardLayout);
@@ -78,8 +77,6 @@ public class userTypeFragment extends Fragment {
                     Toast.makeText(getContext(), "Choose an Account Type", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                account.setType(type);
-                HomePageActivity.addAccount(account);
 
                 Intent i = new Intent(getActivity(), LoginActivity.class);
                 startActivity(i);
