@@ -80,9 +80,11 @@ public class LoginActivity extends AppCompatActivity {
                                 Log.i("Database", "Successfully found the account");
                                 Document accountData = result2.get();
                                 Account account = new Account(accountData.getString("name"), accountData.getString("email"));
+                                account.setType(accountData.getString("type"));
                                 account.setUserId(accountData.getObjectId("userId").toString());
                                 account.setId(accountData.getObjectId("_id").toString());
                                 account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
+                                account.setMessages(accountData.get("messages", new ArrayList<>()));
                                 Database.setCurrentAcc(account);
                                 Intent i = new Intent(LoginActivity.this, MainActivity.class);
                                 startActivity(i);

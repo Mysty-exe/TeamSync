@@ -4,14 +4,23 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.View;
+import android.widget.Toast;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
+import com.example.teamsync.models.Account;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.util.Objects;
+import org.bson.Document;
+import org.bson.types.ObjectId;
+
+import java.lang.reflect.Array;
+import java.util.ArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 public class JoinChildsTeamActivity extends AppCompatActivity {
@@ -38,16 +47,52 @@ public class JoinChildsTeamActivity extends AppCompatActivity {
         joinTeamBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                boolean error = false;
+                AtomicBoolean error = new AtomicBoolean(false);
                 if (emailInputTxt.getText().toString().isEmpty() || !validEmail(emailInputTxt.getText().toString())) {
                     emailInput.setError("Invalid Email");
-                    error = true;
+                    error.set(true);
                 } else {
                     emailInput.setError(null);
                 }
 
-                if (error) {
+                if (error.get()) {
+                    return;
                 }
+
+                Document queryFilter = new Document("email", emailInputTxt.getText().toString());
+                Database.accountCollection.findOne(queryFilter).getAsync(result -> {
+                    if (result.isSuccess()) {
+                        Document accountData = result.get();
+                        if (accountData == null) {
+                            emailInput.setError("Couldn't find an account with this email.");
+                            error.set(true);
+                        } else if (!accountData.getString("type").equals("Player")) {
+                            emailInput.setError("Couldn't find an account with this email.");
+                            error.set(true);
+                        } else {
+                            ArrayList<String> messages = accountData.get("teamids", new ArrayList<>());
+                            if (!messages.contains("parent" + Database.currentAcc.getEmail())) {
+                                messages.add("parent" + Database.currentAcc.getEmail());
+                                Document updatedAccount = new Document("_id", accountData.getObjectId("userId"))
+                                        .append("userId", accountData.getObjectId("userId"))
+                                        .append("email", accountData.getString("email"))
+                                        .append("name", accountData.getString("name"))
+                                        .append("type", accountData.getString("type"))
+                                        .append("teamids", messages)
+                                        .append("messages", accountData.get("messages", new ArrayList<>()));
+                                Database.accountCollection.updateOne(queryFilter, updatedAccount).getAsync(result1 -> {
+                                    if (result1.isSuccess()) {
+                                        Log.i("Database", "Updated child account");
+                                        Toast.makeText(JoinChildsTeamActivity.this, "Sent Request to Child", Toast.LENGTH_SHORT).show();
+                                        finish();
+                                    } else {
+                                        Log.e("Database", "Error updating child's account, " + result1.getError().toString());
+                                    }
+                                });
+                            }
+                        }
+                    }
+                });
             }
         });
     }

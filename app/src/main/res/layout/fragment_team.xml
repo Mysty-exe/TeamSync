@@ -79,4 +79,36 @@
 
     </RelativeLayout>
 
+    <RelativeLayout
+        android:id="@+id/parents"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/players"
+        android:layout_marginTop="10dp">
+
+        <TextView
+            android:id="@+id/parentsTxt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Coaches"
+            android:textColor="@color/gold"
+            android:textSize="22dp" />
+
+        <View
+            android:id="@+id/parentsLine"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/parentsTxt"
+            android:background="@android:color/darker_gray"
+            android:backgroundTint="@color/gold"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/parentsRecView"
+            android:layout_marginTop="5dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/parentsLine"/>
+
+    </RelativeLayout>
+
 </RelativeLayout>

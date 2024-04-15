@@ -94,7 +94,8 @@ public class userTypeFragment extends Fragment {
                                 .append("email", accountData.get("email"))
                                 .append("name", accountData.get("name"))
                                 .append("type", type)
-                                .append("teamids", accountData.get("teamids"));
+                                .append("teamids", accountData.get("teamids"))
+                                .append("messages", account.getMessages());
                         Log.i("Database", "Found the account.");
                         Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> {
                             if (result1.isSuccess()) {

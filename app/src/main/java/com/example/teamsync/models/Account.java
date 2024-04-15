@@ -23,6 +23,7 @@ public class Account implements Parcelable {
     private String activeTeam;
     private String type;
     private List<String> teamIds = new ArrayList<>();
+    private List<String> messages = new ArrayList<>();
 
     public Account() {
 
@@ -42,6 +43,7 @@ public class Account implements Parcelable {
         activeTeam = in.readString();
         type = in.readString();
         teamIds = in.createStringArrayList();
+        messages = in.createStringArrayList();
     }
 
     public static final Creator<Account> CREATOR = new Creator<Account>() {
@@ -114,6 +116,14 @@ public class Account implements Parcelable {
         this.teamIds = teamIds;
     }
 
+    public List<String> getMessages() {
+        return messages;
+    }
+
+    public void setMessages(List<String> messagess) {
+        this.messages = messagess;
+    }
+
     @Override
     public int describeContents() {
         return 0;
@@ -128,5 +138,6 @@ public class Account implements Parcelable {
         dest.writeString(activeTeam);
         dest.writeString(type);
         dest.writeList(teamIds);
+        dest.writeList(messages);
     }
 }

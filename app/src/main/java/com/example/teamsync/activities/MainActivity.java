@@ -7,6 +7,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -42,8 +44,34 @@ public class MainActivity extends AppCompatActivity {
         return adapter;
     }
     private FloatingActionButton profileFab, addFab;
+    private AlertDialog.Builder builder;
     private Handler handler = new Handler();
     Gson gson = new Gson();
+
+    private void confirmParentDialog(String email) {
+        builder = new AlertDialog.Builder(this, R.style.DialogTheme);
+        builder.setCancelable(true);
+        builder.setTitle("Add Parent");
+        builder.setMessage("Is " + email + " your parent?");
+    }
+
+    private void dialog(String args) {
+        confirmParentDialog(args);
+        builder.setPositiveButton("Confirm",
+                new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        // Add as parent
+                    }
+                });
+        builder.setNegativeButton("Deny", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+            }
+        });
+        AlertDialog dialog = builder.create();
+        dialog.show();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +88,15 @@ public class MainActivity extends AppCompatActivity {
         itemTouchHelper.attachToRecyclerView(teamsRecView);
 
         checkTeams();
+
+        if (!Database.currentAcc.getMessages().isEmpty()) {
+            for (String message: Database.currentAcc.getMessages()) {
+                String[] parts = message.split("\\s+");
+                if (parts[0].equals("parent")) {
+                    confirmParentDialog(parts[1]);
+                }
+            }
+        }
 
         addFab = findViewById(R.id.addFab);
         profileFab = findViewById(R.id.profileFab);

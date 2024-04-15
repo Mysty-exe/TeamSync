@@ -16,21 +16,26 @@ import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.HomePageActivity;
 import com.example.teamsync.adapters.CoachesRecViewAdapter;
+import com.example.teamsync.adapters.ParentsRecViewAdapter;
 import com.example.teamsync.adapters.PlayersRecViewAdapter;
 import com.example.teamsync.models.Team;
 
 public class teamFragment extends Fragment {
 
     private View view;
-    private RelativeLayout coachesGroup, playersGroup;
-    private RecyclerView coachesRecView, playersRecView;
+    private RelativeLayout coachesGroup, playersGroup, parentsGroup;
+    private RecyclerView coachesRecView, playersRecView, parentsRecView;
     private CoachesRecViewAdapter coachesAdapter;
     private PlayersRecViewAdapter playersAdapter;
+    private ParentsRecViewAdapter parentsAdapter;
     public CoachesRecViewAdapter getCoachesAdapter() {
         return coachesAdapter;
     }
     public PlayersRecViewAdapter getPlayersAdapter() {
         return playersAdapter;
+    }
+    public ParentsRecViewAdapter getParentsAdapter() {
+        return parentsAdapter;
     }
 
     @Override
@@ -41,6 +46,7 @@ public class teamFragment extends Fragment {
 
         coachesGroup = view.findViewById(R.id.coaches);
         playersGroup = view.findViewById(R.id.players);
+        parentsGroup = view.findViewById(R.id.parents);
         coachesRecView = view.findViewById(R.id.coachesRecView);
         playersRecView = view.findViewById(R.id.playersRecView);
 
@@ -49,16 +55,22 @@ public class teamFragment extends Fragment {
         coachesRecView.setAdapter(coachesAdapter);
         coachesRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        Log.d("Database", team.getPlayers().toString() + ", " + team.getCoaches().toString());
         playersAdapter = new PlayersRecViewAdapter(getContext());
         playersAdapter.setPlayers(team.getPlayers());
         playersRecView.setAdapter(playersAdapter);
         playersRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        parentsAdapter = new ParentsRecViewAdapter(getContext());
+        parentsAdapter.setPlayers(team.getParents());
+        parentsRecView.setAdapter(parentsAdapter);
+        parentsRecView.setLayoutManager(new LinearLayoutManager(getContext()));
+
         if (team.getCoaches().isEmpty()) {
             coachesGroup.setVisibility(View.GONE);
         } if (team.getPlayers().isEmpty()) {
             playersGroup.setVisibility(View.GONE);
+        } if (team.getParents().isEmpty()) {
+            parentsGroup.setVisibility(View.GONE);
         }
 
         return view;

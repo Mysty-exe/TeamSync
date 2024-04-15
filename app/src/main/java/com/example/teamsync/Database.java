@@ -106,7 +106,8 @@ public class Database extends Application {
                 .append("email", account.getEmail())
                 .append("name", account.getFullName())
                 .append("type", "none")
-                .append("teamids", new ArrayList<String>())).getAsync(result -> {
+                .append("teamids", new ArrayList<String>())
+                .append("messages", account.getMessages())).getAsync(result -> {
             if (result.isSuccess()) {
                 Log.i("Database", "Successfully inserted the data.");
             } else {
@@ -187,7 +188,8 @@ public class Database extends Application {
                 .append("email", account.getEmail())
                 .append("name", account.getFullName())
                 .append("type", account.getType())
-                .append("teamids", account.getTeamIds());
+                .append("teamids", account.getTeamIds())
+                .append("messages", account.getMessages());
 
         accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
             if (result.isSuccess()) {
