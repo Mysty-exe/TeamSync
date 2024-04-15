@@ -28,6 +28,7 @@ import java.util.regex.Pattern;
 public class credentialsFragment extends Fragment {
 
     View view;
+    private Account account;
     private TextInputLayout password, rePassword;
     private TextInputEditText fullNameTxt, emailTxt, passwordTxt, rePasswordTxt;
     private MaterialButton nextBtn;
@@ -84,24 +85,34 @@ public class credentialsFragment extends Fragment {
                 String email = emailTxt.getText().toString();
                 String password = passwordTxt.getText().toString();
 
-                Database.app.getEmailPassword().registerUserAsync(email, password, it -> {
-                    if (it.isSuccess()) {
-                        Log.i("Database", "Successfully Registered the User.");
-
-                        Account account = new Account(name, email);
-                        Database.addNewAccount(account);
-                    } else {
-                        Log.e("Database", "Error Registering the User, " + it.getError().toString());
-                        emailTxt.setError("This Email is already registered");
-                        error.set(true);
-                    }
-                });
-
                 if (error.get()) {
                     return;
                 }
 
-                ((SignupActivity) requireActivity()).replaceFragment(new userAvatarFragment(), true);
+                Database.app.getEmailPassword().registerUserAsync(email, password, it -> {
+                    if (it.isSuccess()) {
+                        Log.i("Database", "Successfully Registered the User.");
+
+                        account = new Account(name, email);
+                        Database.addNewAccount(account);
+                    } else {
+                        if (it.getError().getErrorIntValue() == 4348) {
+                            Log.e("Database", "Error Registering the User, " + it.getError().toString());
+                            emailTxt.setError("This Email is already registered");
+                            error.set(true);
+                        }
+                    }
+
+                    if (error.get()) {
+                        return;
+                    }
+
+                    Fragment fragment = new userTypeFragment();
+                    Bundle args = new Bundle();
+                    args.putParcelable("Account", account);
+                    fragment.setArguments(args);
+                    ((SignupActivity) requireActivity()).replaceFragment(fragment, true);
+                });
             }
         });
 

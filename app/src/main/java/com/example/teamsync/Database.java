@@ -1,16 +1,30 @@
 package com.example.teamsync;
 
+import static java.lang.String.valueOf;
+
 import android.app.Application;
+import android.content.Intent;
+import android.os.Handler;
 import android.util.Log;
 
+import com.example.teamsync.activities.HomePageActivity;
+import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.models.Account;
+import com.example.teamsync.models.Announcement;
+import com.example.teamsync.models.Event;
+import com.example.teamsync.models.Team;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
-import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicReference;
 
 import io.realm.Realm;
@@ -32,6 +46,8 @@ public class Database extends Application {
     public static MongoDatabase mongoDatabase;
     public static MongoCollection<Document> accountCollection;
     public static MongoCollection<Document> teamCollection;
+    public static ArrayList<Team> teams = new ArrayList<>();
+    private static Handler handler = new Handler();
 
     public static boolean notInitialized() {
         return mongoClient == null;
@@ -42,6 +58,7 @@ public class Database extends Application {
         mongoDatabase = mongoClient.getDatabase("MyApp");
         accountCollection = mongoDatabase.getCollection("Accounts");
         teamCollection = mongoDatabase.getCollection("Teams");
+        Log.i("Database", "UserINIT");
     }
 
     public static void anonymousLogin() {
@@ -58,14 +75,24 @@ public class Database extends Application {
         });
     }
 
-    public static void iterateCollection(MongoCollection collection) {
-        RealmResultTask<MongoCursor<Document>> iterator = Database.accountCollection.find(new Document()).iterator();
+    public static void logout() {
+        app.currentUser().logOutAsync(result -> {
+            if (result.isSuccess()) {
+                Log.i("Database", "Successfully logged out the user.");
+            } else {
+                Log.i("Database", "Error logging out/removing the user, " + result.getError().toString());
+            }
+        });
+    }
+
+    public static void iterateCollection(MongoCollection<Document> collection) {
+        RealmResultTask<MongoCursor<Document>> iterator = collection.find(new Document()).iterator();
         iterator.getAsync(result -> {
             if (result.isSuccess()) {
                 MongoCursor<Document> results = result.get();
                 while (results.hasNext()) {
                     Document document = results.next();
-                    Log.d("Database", "Document, " + document.toString());
+                    Log.i("Database", "Document, " + document.toString());
                 }
             } else {
                 Log.e("Database", "Error, " + result.getError().toString());
@@ -83,10 +110,47 @@ public class Database extends Application {
             if (result.isSuccess()) {
                 Log.i("Database", "Successfully inserted the data.");
             } else {
-                Log.e("Database", "Error inserting the data, " + result.getError().toString());
+                Log.e("Database", "Error inserting the data, " + result.getError().getErrorMessage());
             }
         });
     }
+
+    public static Account getAccount(String id) {
+        Document queryFilter = new Document("userId", new ObjectId(id));
+
+        class MyCallable implements Callable<Document> {
+            @Override
+            public Document call() throws Exception {
+                Document accountData = accountCollection.findOne(queryFilter).get();
+                Log.i("Database", "Successfully found the accounttt");
+                Log.i("Database", "Query: " + queryFilter);
+                Log.i("Database", "Data: " + accountData);
+                return accountData;
+            }
+        }
+
+        ExecutorService executor = Executors.newFixedThreadPool(1);
+        Callable<Document> callable = new MyCallable();
+        Future<Document> future = executor.submit(callable);
+        Document accountData = new Document();
+
+        try {
+            accountData = future.get();
+        } catch (InterruptedException | ExecutionException | CancellationException e) {
+            e.printStackTrace();
+        }
+
+        Account account = new Account();
+        account.setFullName(accountData.getString("name"));
+        account.setEmail(accountData.getString("email"));
+        account.setUserId(accountData.getObjectId("userId").toString());
+        account.setId(accountData.getObjectId("_id").toString());
+        account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
+
+        executor.shutdown();
+        return account;
+    }
+
 
     public static Account getCurrentAcc() {
         return Database.currentAcc;
@@ -95,22 +159,161 @@ public class Database extends Application {
     public static void setCurrentAcc(Account currentAcc) {
         Database.currentAcc = currentAcc;
     }
+    public static void clearCurrentAcc() {
+        Database.currentAcc = null;
+    }
+
+    public static ArrayList<Team> getTeams() {
+        return Database.teams;
+    }
+
+    public static void setTeams(ArrayList<Team> teams) {
+        Database.teams = teams;
+    }
+
+    public static Team getTeam(String id) {
+        for (Team t: teams) {
+            if (t.getId().equals(id)) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    public static void updateAccount(Account account) {
+        Document queryFilter = new Document("_id", new ObjectId(account.getId()));
+        Document updatedDoc = new Document("_id", new ObjectId(account.getId()))
+                .append("userId", new ObjectId(account.getUserId()))
+                .append("email", account.getEmail())
+                .append("name", account.getFullName())
+                .append("type", account.getType())
+                .append("teamids", account.getTeamIds());
+
+        accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
+            if (result.isSuccess()) {
+                Log.i("Database", "Successfully updated account data.");
+            } else {
+                Log.e("Database", "Error updating account data, " + result.getError().getErrorMessage());
+            }
+        });
+    }
+
+    public static void updateTeam(Team team) {
+        Document queryFilter = new Document("_id", new ObjectId(team.getId()));
+        Document updatedDoc = new Document("_id", new ObjectId(team.getId()))
+                .append("joincode", team.getJoinCode())
+                .append("name", team.getName())
+                .append("sport", team.getSport())
+                .append("coach", team.getCoach())
+                .append("age", team.getAge())
+                .append("gender", team.getGender())
+                .append("post", team.isPostAnnouncements())
+                .append("coaches", team.getCoaches())
+                .append("players", team.getPlayers())
+                .append("parents", new ArrayList<String>())
+                .append("announcements", team.getAnnouncements())
+                .append("events", team.getEvents());
+        Database.teamCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
+            if (result.isSuccess()) {
+                Log.i("Database", "Successfully updated team settings");
+            } else {
+                Log.e("Database", "Error updating team settings, " + result.getError().toString());
+            }
+        });
+    }
+
+    public static void updateEventsOnDatabase(Team team) {
+        ArrayList<ArrayList> events = new ArrayList<>();
+        for (Event a: team.getEvents()) {
+            ArrayList<String> event = new ArrayList<>();
+            event.add(a.getDate());
+            event.add(a.getName());
+            event.add(a.getType());
+            event.add(a.getTime());
+            event.add(a.getPlace());
+            event.add(a.getNotes());
+            events.add(event);
+        }
+
+        Document queryFilter = new Document("_id", new ObjectId(team.getId()));
+        Document updatedDoc = new Document("_id", new ObjectId(team.getId()))
+                .append("joincode", team.getJoinCode())
+                .append("name", team.getName())
+                .append("sport", team.getSport())
+                .append("coach", team.getCoach())
+                .append("age", team.getAge())
+                .append("gender", team.getGender())
+                .append("post", team.isPostAnnouncements())
+                .append("coaches", team.getCoaches())
+                .append("players", team.getPlayers())
+                .append("parents", team.getParents())
+                .append("announcements", team.getAnnouncements())
+                .append("events", events);
+
+        teamCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
+            if (result.isSuccess()) {
+                Log.i("Database", "Successfully updated event in database.");
+            } else {
+                Log.e("Database", "Error updated event in database, " + result.getError().toString());
+            }
+        });
+    }
+
+    public static void updateAnnouncementsOnDatabase(Team team) {
+        ArrayList<ArrayList> announcements = new ArrayList<>();
+        for (Announcement a: team.getAnnouncements()) {
+            ArrayList<String> announcement = new ArrayList<>();
+            announcement.add(a.getSender());
+            announcement.add(a.getTime());
+            announcement.add(a.getMessage());
+            announcement.add(a.getTeam());
+            announcement.add(a.isEdited());
+            announcements.add(announcement);
+        }
+
+        Document queryFilter = new Document("_id", new ObjectId(team.getId()));
+        Document updatedDoc = new Document("_id", new ObjectId(team.getId()))
+                .append("joincode", team.getJoinCode())
+                .append("name", team.getName())
+                .append("sport", team.getSport())
+                .append("coach", team.getCoach())
+                .append("age", team.getAge())
+                .append("gender", team.getGender())
+                .append("post", team.isPostAnnouncements())
+                .append("coaches", team.getCoaches())
+                .append("players", team.getPlayers())
+                .append("parents", team.getParents())
+                .append("announcements", announcements)
+                .append("events", team.getEvents());
+
+        teamCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
+            if (result.isSuccess()) {
+                Log.i("Database", "Successfully updated announecment in database.");
+            } else {
+                Log.e("Database", "Error updated announcement in database, " + result.getError().toString());
+            }
+        });
+    }
 
     @Override
     public void onCreate() {
         super.onCreate();
         Realm.init(this);
         app = new App(new AppConfiguration.Builder("devicesync-govvl").build());
-
         if (app.currentUser() != null) {
-//            app.currentUser().logOutAsync(it -> {
-//                if (it.isSuccess()) {
-//                    Log.v("Database", "Successfully logged out.");
-//                    anonymousLogin();
-//                } else {
-//                    Log.e("Database", "Error logging out, " + it.getError().toString());
-//                }
-//            });
+            Credentials.Provider provider = app.currentUser().getIdentities().get(app.currentUser().getIdentities().size() - 1).getProvider();
+            if (valueOf(provider).equals("ANONYMOUS")) {
+                app.currentUser().logOutAsync(it -> {
+                    if (it.isSuccess()) {
+                        Log.v("Database", "Successfully logged out.");
+                        anonymousLogin();
+                    } else {
+                        Log.e("Database", "Error logging out, " + it.getError().toString());
+                    }
+                });
+            } else {
+                userInit();
+            }
         } else {
             anonymousLogin();
         }

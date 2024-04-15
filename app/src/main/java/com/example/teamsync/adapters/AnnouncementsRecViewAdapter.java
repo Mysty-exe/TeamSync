@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -19,6 +20,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.HomePageActivity;
 import com.example.teamsync.models.Announcement;
@@ -64,10 +66,13 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        if (!announcements.get(position).getSender().equals(Database.currentAcc.getFullName())) {
+            holder.imgMenu.setVisibility(View.GONE);
+        }
         holder.personTxt.setText(announcements.get(position).getSender());
         holder.timeTxt.setText(announcements.get(position).getTime());
         holder.announcementTxt.setText(announcements.get(position).getMessage());
-        if (announcements.get(holder.getAdapterPosition()).isEdited()) {
+        if (announcements.get(holder.getAdapterPosition()).isEdited().equals("True")) {
             holder.editedTxt.setVisibility(View.VISIBLE);
         } else {
             holder.editedTxt.setVisibility(View.GONE);
@@ -105,11 +110,11 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
                                     holder.announcementTxt.setText(message);
                                     holder.announcementInputTxt.setText("");
                                     holder.updateAnnouncement.setVisibility(View.GONE);
-                                    announcements.get(holder.getAdapterPosition()).setEdited(true);
+                                    announcements.get(holder.getAdapterPosition()).setEdited("True");
                                     announcements.get(holder.getAdapterPosition()).setMessage(message);
 
                                     setAnnouncements(announcements);
-                                    HomePageActivity.getTeam(teamId).setAnnouncements(announcements);
+                                    Database.getTeam(teamId).setAnnouncements(announcements, true);
                                     hideKeyboardFrom(context.getApplicationContext(), v);
                                 }
                             });
@@ -123,7 +128,7 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
                                             String teamId = announcements.get(holder.getAdapterPosition()).getTeam();
                                             announcements.remove(position);
                                             setAnnouncements(announcements);
-                                            HomePageActivity.getTeam(teamId).setAnnouncements(announcements);
+                                            Database.getTeam(teamId).setAnnouncements(announcements, true);
                                         }
                                     });
                             builder.setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {

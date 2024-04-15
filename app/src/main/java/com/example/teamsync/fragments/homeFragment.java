@@ -1,5 +1,6 @@
 package com.example.teamsync.fragments;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
@@ -9,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.os.Handler;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,8 +19,8 @@ import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
-import com.example.teamsync.activities.HomePageActivity;
 import com.example.teamsync.adapters.AnnouncementsRecViewAdapter;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Announcement;
@@ -27,6 +29,10 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import org.bson.Document;
+import org.bson.types.ObjectId;
+
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -34,11 +40,11 @@ import java.util.Date;
 public class homeFragment extends Fragment {
     private RecyclerView announcementsRecView;
     private LinearLayout announcementBtns;
-    private RelativeLayout notFound;
+    private RelativeLayout notFound, announcement;
     private TextInputLayout announcementInput;
     private TextInputEditText announcementTxt;
     private MaterialButton cancelBtn, postBtn;
-    private TextView teamName, coachName;
+    private TextView teamName, coachName, joinCode;
     private AnnouncementsRecViewAdapter adapter;
     public AnnouncementsRecViewAdapter getAdapter() {
         return adapter;
@@ -51,25 +57,32 @@ public class homeFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         view = inflater.inflate(R.layout.fragment_home, container, false);
-        team = HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam());
+        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
 
         announcementsRecView = view.findViewById(R.id.announcementsRecView);
         announcementInput = view.findViewById(R.id.announcementInput);
         announcementTxt = view.findViewById(R.id.announcementInputTxt);
         announcementBtns = view.findViewById(R.id.announcementBtns);
+        announcement = view.findViewById(R.id.announcement);
         notFound = view.findViewById(R.id.notFoundGroup);
         cancelBtn = view.findViewById(R.id.cancelBtn);
         postBtn = view.findViewById(R.id.postBtn);
         teamName = view.findViewById(R.id.teamNameTxt);
         coachName = view.findViewById(R.id.coachTxt);
+        joinCode = view.findViewById(R.id.joinCodeTxt);
 
         teamName.setText(team.getName());
-        coachName.setText(HomePageActivity.getPersonObj(team.getCoach()).getFullName());
+        coachName.setText(Database.getAccount(team.getCoach()).getFullName());
+        joinCode.setText("Join Code: " + team.getJoinCode());
 
         if (team.getAnnouncements().isEmpty()) {
             notFound.setVisibility(View.VISIBLE);
         } else {
             notFound.setVisibility(View.INVISIBLE);
+        }
+
+        if (!Database.currentAcc.getType().equals("Coach") && !team.isPostAnnouncements()) {
+            announcement.setVisibility(View.GONE);
         }
 
         adapter = new AnnouncementsRecViewAdapter(getContext());
@@ -104,9 +117,9 @@ public class homeFragment extends Fragment {
                 }
                 Date currentTime = Calendar.getInstance().getTime();
                 boolean isPM = (currentTime.getHours() >= 12);
-                String time = String.format("%02d:%02d %s", (currentTime.getHours() == 12 || currentTime.getHours() == 0) ? 12 : currentTime.getHours() % 12, currentTime.getMinutes(), isPM ? "PM" : "AM");
-                Announcement announcement = new Announcement(HomePageActivity.getCurrentAcc().getFullName(), time, announcementTxt.getText().toString(), team.getId());
-                ArrayList<Announcement> announcements = HomePageActivity.getTeam(team.getId()).getAnnouncements();;
+                @SuppressLint("DefaultLocale") String time = String.format("%02d:%02d %s", (currentTime.getHours() == 12 || currentTime.getHours() == 0) ? 12 : currentTime.getHours() % 12, currentTime.getMinutes(), isPM ? "PM" : "AM");
+                Announcement announcement = new Announcement(Database.getCurrentAcc().getFullName(), time, announcementTxt.getText().toString(), team.getId(), "False");
+                ArrayList<Announcement> announcements = team.getAnnouncements();;
                 announcements.add(0, announcement);
                 adapter.setAnnouncements(announcements);
                 announcementTxt.setText("");
@@ -114,7 +127,8 @@ public class homeFragment extends Fragment {
                 announcementInput.clearFocus();
                 announcementBtns.setVisibility(View.GONE);
                 notFound.setVisibility(View.INVISIBLE);
-                HomePageActivity.getTeam(team.getId()).setAnnouncements(announcements);
+                team.setAnnouncements(announcements, true);
+                Database.updateAnnouncementsOnDatabase(team);
             }
         });
         handler.post(runnable);
@@ -132,7 +146,7 @@ public class homeFragment extends Fragment {
 
     public void checkAnnouncements() {
         RelativeLayout notFoundGroup = view.findViewById(R.id.notFoundGroup);
-        Account account = HomePageActivity.getCurrentAcc();
+        Account account = Database.getCurrentAcc();
         if (account != null) {
             if (team.getAnnouncements().isEmpty()) {
                 notFoundGroup.setVisibility(View.VISIBLE);

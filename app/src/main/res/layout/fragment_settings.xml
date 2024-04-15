@@ -163,15 +163,36 @@
                     android:theme="@style/RadioButton"/>
             </RadioGroup>
 
+            <TextView
+                android:id="@+id/announcementTxt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Allow Players To Post Announcements"
+                android:layout_below="@id/genderRadioGroupEdit"
+                android:textSize="16sp"
+                android:textColor="@color/gold"
+                android:focusableInTouchMode="true"
+                android:fontFamily="@font/nunito"/>
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/announcementSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/announcementTxt"
+                app:thumbTint="#5A1C14"
+                app:trackTint="@color/maroon"/>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/editTeamBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/genderRadioGroupEdit"
+                android:layout_below="@+id/announcementSwitch"
                 android:layout_marginTop="30dp"
                 android:text="SET CHANGES"
                 android:layout_centerHorizontal="true"
                 app:backgroundTint="@color/gold"
+                android:fontFamily="@font/nunito"
                 android:textColor="@color/white"
                 app:cornerRadius="5dp"
                 android:visibility="gone"/>

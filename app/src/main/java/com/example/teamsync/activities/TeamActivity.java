@@ -15,11 +15,11 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.PopupMenu;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.fragments.eventsFragment;
 import com.example.teamsync.fragments.homeFragment;
 import com.example.teamsync.fragments.settingsFragment;
-import com.example.teamsync.fragments.statsFragment;
 import com.example.teamsync.fragments.teamFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -38,6 +38,11 @@ public class TeamActivity extends AppCompatActivity {
         setContentView(R.layout.activity_team);
 
         menu = findViewById(R.id.bottom_navigation);
+        if (Database.currentAcc.getType().equals("Coach")) {
+            menu.inflateMenu(R.menu.bottom_navigation_menu_coach);
+        } else {
+            menu.inflateMenu(R.menu.bottom_navigation_menu_rest);
+        }
         profileFab = findViewById(R.id.profileFab);
 
         if (savedInstanceState != null) {
@@ -62,7 +67,9 @@ public class TeamActivity extends AppCompatActivity {
                         if (item.getItemId() == R.id.profile) {
                             startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class));
                         } else if (item.getItemId() == R.id.logout) {
-                            HomePageActivity.clearCurrentAcc();
+                            Database.logout();
+                            Database.anonymousLogin();
+                            Database.clearCurrentAcc();
                             startActivity(new Intent(TeamActivity.this, HomePageActivity.class));
                             finish();
                         }
@@ -82,31 +89,11 @@ public class TeamActivity extends AppCompatActivity {
         fragmentManager.putFragment(outState, "Fragment", currentFragment);
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        SharedPreferences sharedPrefs = getSharedPreferences("Data", MODE_PRIVATE);
-        SharedPreferences.Editor prefsEditor = sharedPrefs.edit();
-        String accountsJson = gson.toJson(HomePageActivity.getAccounts());
-        String teamsJson = gson.toJson(HomePageActivity.getTeams());
-        prefsEditor.putString("Accounts", accountsJson);
-        prefsEditor.putString("Teams", teamsJson);
-        if (HomePageActivity.getCurrentAcc() != null) {
-            String accountJson = gson.toJson(HomePageActivity.getCurrentAcc());
-            prefsEditor.putString("Account", accountJson);
-        } else {
-            prefsEditor.remove("Account");
-        }
-        prefsEditor.apply();
-    }
-
     private void commenceNavigation(int item) {
         if (item == R.id.home) {
             goHome();
         } else if (item == R.id.events) {
             goEvents();
-        } else if (item == R.id.stats) {
-            goStats();
         } else if (item == R.id.team) {
             goTeam();
         } else if (item == R.id.settings) {
@@ -124,12 +111,6 @@ public class TeamActivity extends AppCompatActivity {
         Fragment eventsFragment = new eventsFragment();
         currentFragment = eventsFragment;
         replaceFragment(eventsFragment);
-    }
-
-    private void goStats() {
-        Fragment statsFragment = new statsFragment();
-        currentFragment = statsFragment;
-        replaceFragment(statsFragment);
     }
 
     private void goTeam() {

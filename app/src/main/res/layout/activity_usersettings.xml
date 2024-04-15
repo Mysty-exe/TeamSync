@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layout_margin="20dp"
     tools:context=".activities.UserSettingsActivity">
 
     <TextView
@@ -17,43 +18,84 @@
         android:fontFamily="@font/nunito"
         android:paddingTop="30dp"/>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/profileBtn"
-        app:cornerRadius="0dp"
-        android:layout_width="match_parent"
+    <TextView
+        android:id="@+id/nameTxt"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:layout_below="@id/settingsTxt"
-        android:layout_marginTop="50dp"
-        android:text="Profile Settings"
-        android:textSize="18dp"
-        android:fontFamily="@font/nunito"
-        app:rippleColor="@color/maroon"
-        style="@style/Widget.Material3.Button.TextButton"/>
+        android:text="Name"
+        android:textSize="24dp"
+        android:textColor="@color/gold"
+        android:fontFamily="@font/nunito" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/notiBtn"
-        app:cornerRadius="0dp"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/nameInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/profileBtn"
-        android:layout_marginTop="0dp"
-        android:text="Notification Settings"
-        android:textSize="18dp"
+        android:layout_below="@+id/nameTxt"
+        android:hint="Name"
+        app:endIconMode="clear_text"
+        android:layout_marginTop="20dp"
+        android:textColorHint="@color/maroon"
+        app:counterEnabled="true"
+        app:counterMaxLength="40"
+        app:helperTextTextColor="@color/maroon"
+        app:counterTextColor="@color/maroon"
+        app:helperText="Name shown on your Account"
+        app:errorEnabled="true"
+        app:cursorColor="@color/maroon"
+        app:hintTextColor="@color/maroon"
+        style="@style/Widget.App.textField">
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/nameInputTxt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/maroon"
+        android:inputType="text"
+        android:fontFamily="@font/nunito">
+    </com.google.android.material.textfield.TextInputEditText>
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/deleteAccTxt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:layout_below="@id/nameInput"
+        android:text="Delete Account"
+        android:textSize="24dp"
+        android:textColor="@color/gold"
         android:fontFamily="@font/nunito"
-        app:rippleColor="@color/maroon"
-        style="@style/Widget.Material3.Button.TextButton"/>
+        />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/delAccBtn"
-        app:cornerRadius="0dp"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/notiBtn"
+        android:layout_marginLeft="5dp"
+        android:layout_below="@id/deleteAccTxt"
         android:layout_marginTop="0dp"
         android:text="Delete Account"
         android:textSize="18dp"
         android:fontFamily="@font/nunito"
-        app:rippleColor="@color/maroon"
-        style="@style/Widget.Material3.Button.TextButton"/>
+        app:backgroundTint="@color/maroon"
+        android:textColor="@color/white"
+        app:cornerRadius="5dp"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/saveChangesBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/delAccBtn"
+        android:layout_marginTop="30dp"
+        android:text="SET CHANGES"
+        android:fontFamily="@font/nunito"
+        android:layout_centerHorizontal="true"
+        app:backgroundTint="@color/gold"
+        android:textColor="@color/white"
+        app:cornerRadius="5dp"/>
 
 </RelativeLayout>

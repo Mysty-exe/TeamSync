@@ -11,18 +11,8 @@
         android:icon="@drawable/ic_events"
         android:title="Events"/>
     <item
-        android:id="@+id/stats"
-        android:enabled="true"
-        android:icon="@drawable/ic_stats"
-        android:title="Stats"/>
-    <item
         android:id="@+id/team"
         android:enabled="true"
         android:icon="@drawable/ic_team"
         android:title="Team"/>
-    <item
-        android:id="@+id/settings"
-        android:enabled="true"
-        android:icon="@drawable/ic_settings"
-        android:title="Settings"/>
 </menu>

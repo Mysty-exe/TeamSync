@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/popup"
+        android:backgroundTint="@color/maroon"
+        android:padding="20dp">
+
+        <ImageView
+            android:id="@+id/exitBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_exit"
+            app:tint="@color/gold" />
+
+        <TextView
+            android:id="@+id/joinChildsTeamTxt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Join your Childs Team"
+            android:textSize="30sp"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="20dp"
+            android:textColor="@color/gold"
+            android:fontFamily="@font/nunito"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/emailInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/joinChildsTeamTxt"
+            android:hint="Email"
+            app:endIconMode="clear_text"
+            android:layout_marginTop="20dp"
+            app:counterEnabled="true"
+            app:counterMaxLength="6"
+            app:helperText="Enter the email of your child"
+            app:errorEnabled="true"
+            style="@style/Widget.App.textField">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/emailInputTxt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/white"
+                android:inputType="text"
+                android:fontFamily="@font/nunito">
+            </com.google.android.material.textfield.TextInputEditText>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/joinTeamBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/emailInput"
+            android:layout_marginTop="40dp"
+            android:text="JOIN TEAM"
+            android:layout_centerHorizontal="true"
+            app:backgroundTint="@color/gold"
+            app:cornerRadius="5dp"
+            android:textColor="@color/white"/>
+
+    </RelativeLayout>
+
+</ScrollView>

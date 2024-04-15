@@ -39,6 +39,12 @@
             android:name=".activities.AddTeamActivity"
             android:theme="@style/Theme.AppPopUp" />
         <activity
+            android:name=".activities.JoinChildsTeamActivity"
+            android:theme="@style/Theme.AppPopUp" />
+        <activity
+            android:name=".activities.JoinTeamActivity"
+            android:theme="@style/Theme.AppPopUp" />
+        <activity
             android:name=".activities.AddEventActivity"
             android:theme="@style/Theme.AppPopUp" />
         <activity

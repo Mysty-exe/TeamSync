@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import com.example.teamsync.models.Team;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import io.realm.RealmObject;
@@ -21,7 +22,7 @@ public class Account implements Parcelable {
     private String email;
     private String activeTeam;
     private String type;
-    private ArrayList<String> teamIds = new ArrayList<>();
+    private List<String> teamIds = new ArrayList<>();
 
     public Account() {
 
@@ -105,11 +106,11 @@ public class Account implements Parcelable {
         }
     }
 
-    public ArrayList<String> getTeamIds() {
+    public List<String> getTeamIds() {
         return teamIds;
     }
 
-    public void setTeamIds(ArrayList<String> teamIds) {
+    public void setTeamIds(List<String> teamIds) {
         this.teamIds = teamIds;
     }
 

@@ -177,7 +177,7 @@
             android:layout_height="wrap_content"
             android:layout_below="@+id/genderRadioGroup"
             android:layout_marginTop="30dp"
-            android:text="ADD TEAM"
+            android:text="CREATE TEAM"
             android:layout_centerHorizontal="true"
             app:backgroundTint="@color/gold"
             app:cornerRadius="5dp"

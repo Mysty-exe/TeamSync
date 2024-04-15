@@ -6,11 +6,13 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RelativeLayout;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.HomePageActivity;
 import com.example.teamsync.adapters.CoachesRecViewAdapter;
@@ -35,7 +37,7 @@ public class teamFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         view = inflater.inflate(R.layout.fragment_team, container, false);
-        Team team = HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam());
+        Team team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
 
         coachesGroup = view.findViewById(R.id.coaches);
         playersGroup = view.findViewById(R.id.players);
@@ -47,6 +49,7 @@ public class teamFragment extends Fragment {
         coachesRecView.setAdapter(coachesAdapter);
         coachesRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        Log.d("Database", team.getPlayers().toString() + ", " + team.getCoaches().toString());
         playersAdapter = new PlayersRecViewAdapter(getContext());
         playersAdapter.setPlayers(team.getPlayers());
         playersRecView.setAdapter(playersAdapter);

@@ -19,6 +19,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.EditEventActivity;
 import com.example.teamsync.activities.HomePageActivity;
@@ -92,7 +93,7 @@ public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdap
                                         public void onClick(DialogInterface dialog, int which) {
                                             events.remove(holder.getAdapterPosition());
                                             setEvents(events);
-                                            HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam()).setEvents(events);
+                                            Database.getTeam(Database.getCurrentAcc().getActiveTeam()).setEvents(events, true);
                                             Toast.makeText(context, "Event Deleted", Toast.LENGTH_SHORT).show();
                                         }
                                     });

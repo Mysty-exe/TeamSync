@@ -30,7 +30,7 @@ public class ViewEventActivity extends Activity {
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         int width = dm.widthPixels;
         int height = dm.heightPixels;
-        getWindow().setLayout((int)(width * 0.8), (int)(height * 0.6));
+        getWindow().setLayout((int)(width * 0.9), (int)(height * 0.6));
 
         exitBtn = findViewById(R.id.exitBtn);
         eventTxt = findViewById(R.id.eventNameTxt);

@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Event;
 import com.google.android.material.button.MaterialButton;
@@ -40,7 +41,7 @@ public class EditEventActivity extends AppCompatActivity {
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         int width = dm.widthPixels;
         int height = dm.heightPixels;
-        getWindow().setLayout((int)(width * 0.8), (int)(height * 0.7));
+        getWindow().setLayout((int)(width * 0.9), (int)(height * 0.7));
 
         exitBtn = findViewById(R.id.exitBtn);
         eventNameInput = findViewById(R.id.eventNameInput);
@@ -108,12 +109,12 @@ public class EditEventActivity extends AppCompatActivity {
     }
 
     public void editEvent(Event event) {
-        ArrayList<Event> events = HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam()).getEvents();
+        ArrayList<Event> events = Database.getTeam(Database.getCurrentAcc().getActiveTeam()).getEvents();
         for(int i = 0; i < events.size(); i++) {
             if (events.get(i).getId().equals(event.getId())) {
                 events.set(i, event);
             }
         }
-        HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam()).setEvents(events);
+        Database.getTeam(Database.getCurrentAcc().getActiveTeam()).setEvents(events, true);
     }
 }

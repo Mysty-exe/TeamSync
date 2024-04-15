@@ -15,13 +15,13 @@ public class Event implements Parcelable {
     private String id = UUID.randomUUID().toString();
     private String date, name, type, time, place, notes;
 
-    public Event(String date, String name, String type, String time, String place) {
+    public Event(String date, String name, String type, String time, String place, String notes) {
         this.date = date;
         this.name = name;
         this.type = type;
         this.time = time;
         this.place = place;
-        this.notes = "";
+        this.notes = notes;
     }
 
     protected Event(Parcel in) {

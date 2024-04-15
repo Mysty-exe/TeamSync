@@ -21,6 +21,11 @@ import com.example.teamsync.models.Account;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
+import org.bson.Document;
+import org.bson.types.ObjectId;
+
+import java.util.ArrayList;
+
 public class userTypeFragment extends Fragment {
     View view;
     RelativeLayout coachCardLayout, playerCardLayout, parentCardLayout;
@@ -34,6 +39,8 @@ public class userTypeFragment extends Fragment {
 
         view = inflater.inflate(R.layout.fragment_user_type, container, false);
 
+        Bundle bundle = getArguments();
+        Account account = bundle.getParcelable("Account");
 
         coachCardLayout = view.findViewById(R.id.coachCardLayout);
         playerCardLayout = view.findViewById(R.id.playerCardLayout);
@@ -77,6 +84,29 @@ public class userTypeFragment extends Fragment {
                     Toast.makeText(getContext(), "Choose an Account Type", Toast.LENGTH_SHORT).show();
                     return;
                 }
+
+                Document queryFilter = new Document().append("email", account.getEmail());
+                Database.accountCollection.findOne(queryFilter).getAsync(result -> {
+                    if (result.isSuccess()) {
+                        Document accountData = result.get();
+                        Document updatedDoc = new Document("_id", accountData.get("_id"))
+                                .append("userId", accountData.get("userId"))
+                                .append("email", accountData.get("email"))
+                                .append("name", accountData.get("name"))
+                                .append("type", type)
+                                .append("teamids", accountData.get("teamids"));
+                        Log.i("Database", "Found the account.");
+                        Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> {
+                            if (result1.isSuccess()) {
+                                Log.i("Database", "Updated the account document.");
+                            } else {
+                                Log.e("Database", "Error updating the account document, " + result1.getError().toString());
+                            }
+                        });
+                    } else {
+                        Log.e("Database", "Error looking for the account, " + result.getError().toString());
+                    }
+                });
 
                 Intent i = new Intent(getActivity(), LoginActivity.class);
                 startActivity(i);

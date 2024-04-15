@@ -40,7 +40,7 @@
                     android:id="@+id/teamNameTxt"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
+                    android:layout_marginLeft="15dp"
                     android:layout_marginRight="20dp"
                     android:layout_marginTop="25dp"
                     android:fontFamily="@font/nunito"
@@ -55,9 +55,22 @@
                     android:layout_below="@id/teamNameTxt"
                     android:layout_marginLeft="20dp"
                     android:layout_marginRight="20dp"
-                    android:layout_marginBottom="30dp"
                     android:fontFamily="@font/nunito"
                     android:text="Coach Name"
+                    android:textColor="@color/white"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:id="@+id/joinCodeTxt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/coachTxt"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginRight="20dp"
+                    android:layout_marginBottom="30dp"
+                    android:fontFamily="@font/nunito"
+                    android:text="Join Code: "
                     android:textColor="@color/white"
                     android:textSize="18dp" />
 

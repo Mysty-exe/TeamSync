@@ -26,8 +26,13 @@ import com.example.teamsync.adapters.TeamsRecViewAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.gson.Gson;
 
+import org.bson.Document;
+import org.bson.conversions.Bson;
+import org.bson.types.ObjectId;
+
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -58,10 +63,18 @@ public class MainActivity extends AppCompatActivity {
 
         addFab = findViewById(R.id.addFab);
         profileFab = findViewById(R.id.profileFab);
+
         addFab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, AddTeamActivity.class));
+                Log.i("Database", Database.getCurrentAcc().getType());
+                if (Database.getCurrentAcc().getType().equals("Coach")) {
+                    startActivity(new Intent(MainActivity.this, AddTeamActivity.class));
+                } else if (Database.getCurrentAcc().getType().equals("Player")) {
+                    startActivity(new Intent(MainActivity.this, JoinTeamActivity.class));
+                } else {
+                    startActivity(new Intent(MainActivity.this, JoinTeamActivity.class));
+                }
             }
         });
         profileFab.setOnClickListener(new View.OnClickListener() {
@@ -74,7 +87,9 @@ public class MainActivity extends AppCompatActivity {
                         if (item.getItemId() == R.id.profile) {
                             startActivity(new Intent(MainActivity.this, UserSettingsActivity.class));
                         } else if (item.getItemId() == R.id.logout) {
-                            HomePageActivity.clearCurrentAcc();
+                            Database.logout();
+                            Database.anonymousLogin();
+                            Database.clearCurrentAcc();
                             startActivity(new Intent(MainActivity.this, HomePageActivity.class));
                             finish();
                         }
@@ -114,23 +129,6 @@ public class MainActivity extends AppCompatActivity {
     };
 
     @Override
-    protected void onPause() {
-        super.onPause();
-        SharedPreferences sharedPrefs = getSharedPreferences("Data", MODE_PRIVATE);
-        SharedPreferences.Editor prefsEditor = sharedPrefs.edit();
-        if (HomePageActivity.getCurrentAcc() != null) {
-            String accountJson = gson.toJson(Database.getCurrentAcc());
-            String idJson = gson.toJson(Database.app.currentUser().getId());
-            prefsEditor.putString("Account", accountJson);
-            prefsEditor.putString("Id", idJson);
-        } else {
-            prefsEditor.remove("Account");
-            prefsEditor.remove("Id");
-        }
-        prefsEditor.apply();
-    }
-
-    @Override
     protected void onResume() {
         super.onResume();
         adapter.setTeamIds(Database.getCurrentAcc().getTeamIds());
@@ -138,27 +136,64 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void addTeam(Team team) {
-        ArrayList<String> teamIds = Database.getCurrentAcc().getTeamIds();
-        teamIds.add(team.getId());
-        Database.getCurrentAcc().setTeamIds(teamIds);
-
-        ArrayList<Team> teams = HomePageActivity.getTeams();
+        ArrayList<Team> teams = Database.getTeams();
         teams.add(team);
-        HomePageActivity.setTeams(teams);
-    }
+        Database.setTeams(teams);
 
-    public void editTeam(Team team) {
-        ArrayList<Team> teams = HomePageActivity.getTeams();
-        for(int i = 0; i < teams.size(); i++) {
-            if (teams.get(i).getId().equals(team.getId())) {
-                teams.set(i, team);
+        Account account = Database.getCurrentAcc();
+        List<String> teamIds = account.getTeamIds();
+        teamIds.add(team.getId());
+        account.setTeamIds(teamIds);
+
+        Document queryFilter = new Document().append("email", account.getEmail());
+
+        Log.i("Database", account.getTeamIds().toString());
+        Database.accountCollection.findOne(queryFilter).getAsync(result -> {
+            if (result.isSuccess()) {
+                Document accountData = result.get();
+                Document updatedDoc = new Document("_id", accountData.get("_id"))
+                        .append("userId", accountData.get("userId"))
+                        .append("email", accountData.get("email"))
+                        .append("name", accountData.get("name"))
+                        .append("type", accountData.get("type"))
+                        .append("teamids", account.getTeamIds());
+                Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> {
+                    if (result1.isSuccess()) {
+                        Log.i("Database", "Updated the team ids of the account");
+                    } else {
+                        Log.e("Database", "Error updating the teamids, " + result1.getError().toString());
+                    }
+                });
             }
-        }
-        HomePageActivity.setTeams(teams);
+        });
+
+        Document teamDocument = new Document("_id", new ObjectId(team.getId()))
+                .append("joincode", team.getJoinCode())
+                .append("name", team.getName())
+                .append("sport", team.getSport())
+                .append("coach", team.getCoach())
+                .append("age", team.getAge())
+                .append("gender", team.getGender())
+                .append("post", team.isPostAnnouncements())
+                .append("coaches", team.getCoaches())
+                .append("players", team.getPlayers())
+                .append("parents", new ArrayList<String>())
+                .append("announcements", team.getAnnouncements())
+                .append("events", team.getEvents());
+        Database.teamCollection.insertOne(teamDocument).getAsync(result -> {
+            if (result.isSuccess()) {
+                Log.i("Database", "Team successfully inserted into database.");
+            } else {
+                Log.e("Database", "Error inserting the team, " + result.getError().toString());
+            }
+        });
     }
 
     public void checkTeams() {
         RelativeLayout notFoundGroup = findViewById(R.id.notFoundGroup);
+        RecyclerView teamsRecView = findViewById(R.id.teamsRecView);
+        notFoundGroup.clearFocus();
+        teamsRecView.clearFocus();
         if (Database.getCurrentAcc() != null) {
             if (Database.getCurrentAcc().getTeamIds().isEmpty()) {
                 notFoundGroup.setVisibility(View.VISIBLE);

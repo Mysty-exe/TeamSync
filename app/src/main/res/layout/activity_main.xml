@@ -36,6 +36,7 @@
         android:layout_height="wrap_content"
         android:contentDescription="@string/profile"
         android:backgroundTint="@color/maroon"
+        android:tint="@color/maroon"
         app:fabSize="mini"
         android:layout_alignParentEnd="true"
         app:elevation="0dp"

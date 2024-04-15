@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.HomePageActivity;
 
@@ -44,7 +45,7 @@ public class PlayersRecViewAdapter extends RecyclerView.Adapter<PlayersRecViewAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.personTxt.setText(HomePageActivity.getPersonObj(players.get(position)).getFullName());
+        holder.personTxt.setText(Database.getAccount(players.get(position)).getFullName());
     }
 
     @Override

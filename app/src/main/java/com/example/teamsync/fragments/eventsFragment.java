@@ -18,6 +18,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.AddEventActivity;
 import com.example.teamsync.activities.HomePageActivity;
@@ -46,7 +47,7 @@ public class eventsFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         view = inflater.inflate(R.layout.fragment_events, container, false);
-        team = HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam());
+        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
 
         Calendar calTd = Calendar.getInstance();
         Calendar calDate = Calendar.getInstance();
@@ -66,6 +67,10 @@ public class eventsFragment extends Fragment {
 
         checkEvents();
         numEventsTxt.setText(Event.getEventsForDay(team.getEvents(), currentCalDate).size() + " Activities");
+
+        if (!Database.currentAcc.getType().equals("Coach")) {
+            addEventFab.setVisibility(View.GONE);
+        }
 
         calendarView.setOnDateChangeListener(new CalendarView.OnDateChangeListener() {
             @Override
@@ -115,7 +120,7 @@ public class eventsFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        team = HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam());
+        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
         updateRecycler(team);
     }
 
@@ -134,7 +139,7 @@ public class eventsFragment extends Fragment {
 
     public void checkEvents() {
         notFoundGroup = view.findViewById(R.id.notFoundGroup);
-        if (HomePageActivity.getCurrentAcc() != null) {
+        if (Database.getCurrentAcc() != null) {
             if (Event.getEventsForDay(team.getEvents(), currentCalDate).isEmpty()) {
                 notFoundGroup.setVisibility(View.VISIBLE);
             } else {

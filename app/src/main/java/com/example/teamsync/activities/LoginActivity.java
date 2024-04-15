@@ -14,6 +14,9 @@ import android.widget.Toast;
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Account;
+import com.example.teamsync.models.Announcement;
+import com.example.teamsync.models.Event;
+import com.example.teamsync.models.Team;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -68,11 +71,6 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(LoginActivity.this, "User Logged In", Toast.LENGTH_SHORT).show();
                         Log.i("Database", "Successfully authenticated using an email and password.");
 
-                        SharedPreferences sharedPrefs = getSharedPreferences("Data", MODE_PRIVATE);
-                        SharedPreferences.Editor prefsEditor = sharedPrefs.edit();
-                        String json = gson.toJson(HomePageActivity.getCurrentAcc());
-                        prefsEditor.putString("Account", json).apply();
-
                         user.set(Database.app.currentUser());
 
                         Log.d("Database", "Email: " + emailTxt.getText().toString());
@@ -84,7 +82,7 @@ public class LoginActivity extends AppCompatActivity {
                                 Account account = new Account(accountData.getString("name"), accountData.getString("email"));
                                 account.setUserId(accountData.getObjectId("userId").toString());
                                 account.setId(accountData.getObjectId("_id").toString());
-                                account.setTeamIds((ArrayList<String>) accountData.get("teamids", new ArrayList<String>()));
+                                account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
                                 Database.setCurrentAcc(account);
                                 Intent i = new Intent(LoginActivity.this, MainActivity.class);
                                 startActivity(i);
@@ -96,30 +94,65 @@ public class LoginActivity extends AppCompatActivity {
                     } else {
                         Log.e("Database", "Error while authenticating, " + result.getError().toString() + ", " + result.getError().getErrorIntValue());
                         if (result.getError().getErrorIntValue() == 4301) {
-                            Document queryFilter = new Document().append("email", emailTxt.getText().toString());
-                            Database.accountCollection.findOne(queryFilter).getAsync(result2 -> {
-                                if (result2.isSuccess()) {
-                                    Log.i("Database", "Successfully found the account");
-                                    Document accountData = result2.get();
-                                    Map<String, User> users = Database.app.allUsers();
 
-                                    for (Map.Entry<String, User> appUser : users.entrySet()) {
-                                        Log.v("Database", appUser.getValue().getId() + ", " + accountData.getObjectId("userId").toString());
-                                        if (appUser.getValue().getId().equals(accountData.getObjectId("userId").toString())) {
-                                            User newUser = appUser.getValue();
-                                            Database.app.switchUser(newUser);
-                                            user.set(Database.app.currentUser());
-
+                            Database.app.loginAsync(emailPasswordCredentials, it -> {
+                                if (it.isSuccess()) {
+                                    Document queryFilter = new Document().append("email", emailTxt.getText().toString());
+                                    Database.accountCollection.findOne(queryFilter).getAsync(result2 -> {
+                                        if (result2.isSuccess()) {
+                                            Log.i("Database", "Successfully found the account");
+                                            Document accountData = result2.get();
                                             Account account = new Account(accountData.getString("name"), accountData.getString("email"));
                                             account.setUserId(accountData.getObjectId("userId").toString());
                                             account.setId(accountData.getObjectId("_id").toString());
-                                            account.setTeamIds((ArrayList<String>) accountData.get("teamids", new ArrayList<String>()));
+                                            account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
+                                            account.setType(accountData.getString("type"));
                                             Database.setCurrentAcc(account);
-                                            Intent i = new Intent(LoginActivity.this, MainActivity.class);
-                                            startActivity(i);
-                                            finish();
+
+                                            ArrayList<Team> teams = new ArrayList<>();
+                                            RealmResultTask<MongoCursor<Document>> iterator = Database.teamCollection.find(new Document()).iterator();
+                                            iterator.getAsync(result1 -> {
+                                                if (result1.isSuccess()) {
+                                                    MongoCursor<Document> results = result1.get();
+                                                    while (results.hasNext()) {
+                                                        Document document = results.next();
+                                                        if (Database.currentAcc.getTeamIds().contains(document.getObjectId("_id").toString())) {
+                                                            Team team = new Team(document.getString("name"), document.getString("sport"), document.getString("coach"), document.getString("age"), document.getString("gender"));
+                                                            team.setId(document.getObjectId("_id").toString());
+                                                            team.setJoinCode(document.getString("joincode"));
+                                                            team.setPostAnnouncements(document.getBoolean("post", false));
+                                                            team.setCoaches(document.get("coaches", new ArrayList<>()));
+                                                            team.setPlayers(document.get("players", new ArrayList<>()));
+                                                            ArrayList<Announcement> teamAnnouncements = new ArrayList<>();
+                                                            ArrayList<ArrayList> dataAnnouncements = document.get("announcements", new ArrayList<>());
+                                                            for (ArrayList a: dataAnnouncements) {
+                                                                teamAnnouncements.add(new Announcement(a.get(0).toString(), a.get(1).toString(), a.get(2).toString(), a.get(3).toString(), a.get(4).toString()));
+                                                            }
+                                                            team.setAnnouncements(teamAnnouncements, false);
+
+                                                            ArrayList<Event> teamEvents = new ArrayList<>();
+                                                            ArrayList<ArrayList> dataEvents = document.get("events", new ArrayList<>());
+                                                            for (ArrayList e: dataEvents) {
+                                                                teamEvents.add(new Event(e.get(0).toString(), e.get(1).toString(), e.get(2).toString(), e.get(3).toString(), e.get(4).toString(), e.get(5).toString()));
+                                                            }
+                                                            team.setEvents(teamEvents, false);
+
+                                                            teams.add(team);
+                                                            Database.setTeams(teams);
+                                                        }
+                                                        Intent i = new Intent(LoginActivity.this, MainActivity.class);
+                                                        startActivity(i);
+                                                        finish();
+                                                    }
+                                                } else {
+                                                    Log.e("Database", "Error, " + result1.getError().toString());
+                                                }
+                                            });
+
                                         }
-                                    }
+                                    });
+                                } else {
+                                    Log.e("Database", "Error logging in...,  "+ it.getError().toString());
                                 }
                             });
                         } else {

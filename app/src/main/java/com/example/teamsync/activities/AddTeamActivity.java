@@ -14,6 +14,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Team;
 import com.google.android.material.button.MaterialButton;
@@ -45,7 +46,7 @@ public class AddTeamActivity extends Activity {
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         int width = dm.widthPixels;
         int height = dm.heightPixels;
-        getWindow().setLayout((int)(width * 0.8), (int)(height * 0.8));
+        getWindow().setLayout((int)(width * 0.9), (int)(height * 0.8));
 
         teamNameTxt = findViewById(R.id.teamNameInputTxt);
         sportsDropdown = findViewById(R.id.sportsDropdown);
@@ -119,7 +120,7 @@ public class AddTeamActivity extends Activity {
                 String sport = sportChoice.getText().toString();
                 String age = ageChoice.getText().toString();
                 String gender = genderChoice.getText().toString();
-                Team team = new Team(teamName, sport, HomePageActivity.getCurrentAcc().getId(), age, gender);
+                Team team = new Team(teamName, sport, Database.getCurrentAcc().getUserId(), age, gender);
                 mainActivity.addTeam(team);
                 Toast.makeText(AddTeamActivity.this, "Team Added", Toast.LENGTH_SHORT).show();
                 finish();

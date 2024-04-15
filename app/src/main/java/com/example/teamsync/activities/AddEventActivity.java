@@ -14,6 +14,7 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Event;
 import com.google.android.material.button.MaterialButton;
@@ -47,7 +48,7 @@ public class AddEventActivity extends AppCompatActivity {
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         int width = dm.widthPixels;
         int height = dm.heightPixels;
-        getWindow().setLayout((int) (width * 0.8), (int) (height * 0.7));
+        getWindow().setLayout((int) (width * 0.9), (int) (height * 0.7));
 
         exitBtn = findViewById(R.id.exitBtn);
         eventNameInput = findViewById(R.id.eventNameInput);
@@ -154,8 +155,7 @@ public class AddEventActivity extends AppCompatActivity {
                 }
                 
                 if (!error) {
-                    Event event = new Event(date, eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim());
-                    event.setNotes(notesInputTxt.getText().toString().trim());
+                    Event event = new Event(date, eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim(), notesInputTxt.getText().toString().trim());
                     addEvent(event);
                     Toast.makeText(AddEventActivity.this, "Event Added", Toast.LENGTH_SHORT).show();
                     finish();
@@ -165,8 +165,8 @@ public class AddEventActivity extends AppCompatActivity {
     }
 
     public void addEvent(Event event) {
-        ArrayList<Event> events = HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam()).getEvents();
+        ArrayList<Event> events = Database.getTeam(Database.getCurrentAcc().getActiveTeam()).getEvents();
         events.add(event);
-        HomePageActivity.getTeam(HomePageActivity.getCurrentAcc().getActiveTeam()).setEvents(events);
+        Database.getTeam(Database.getCurrentAcc().getActiveTeam()).setEvents(events, true);
     }
 }

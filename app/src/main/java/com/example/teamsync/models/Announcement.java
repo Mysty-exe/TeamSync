@@ -4,14 +4,14 @@ import java.util.UUID;
 
 public class Announcement {
     private String id = UUID.randomUUID().toString();
-    private String sender, time, message, team;
-    private boolean edited = false;
+    private String sender, time, message, team, edited;
 
-    public Announcement(String sender, String time, String message, String team) {
+    public Announcement(String sender, String time, String message, String team, String edited) {
         this.sender = sender;
         this.time = time;
         this.message = message;
         this.team = team;
+        this.edited = edited;
     }
 
     public String getId() {
@@ -54,11 +54,11 @@ public class Announcement {
         this.team = team;
     }
 
-    public boolean isEdited() {
+    public String isEdited() {
         return edited;
     }
 
-    public void setEdited(boolean edited) {
+    public void setEdited(String edited) {
         this.edited = edited;
     }
 }
