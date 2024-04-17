@@ -39,6 +39,7 @@
     <style name="DialogTheme" parent="Theme.AppCompat.DayNight.Dialog.Alert">
         <item name="android:background">@color/maroon</item>
         <item name="android:textColor">@color/gold</item>
+        <item name="android:fontFamily">@font/nunito</item>
         <item name="android:textColorPrimary">@color/white</item>
         <item name="buttonTint">@color/white</item>
         <item name="cornerRadius">10dp</item>

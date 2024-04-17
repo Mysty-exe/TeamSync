@@ -70,55 +70,7 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
         }
 
         holder.imgMenu.setOnClickListener(v -> {
-            PopupMenu popup = new PopupMenu(context, v);
-            popup.setOnMenuItemClickListener(item -> {
-                if (item.getItemId() == R.id.edit) {
-                    holder.updateAnnouncement.setVisibility(View.VISIBLE);
-                    holder.announcementTxt.setVisibility(View.GONE);
-                    holder.announcementInputTxt.setText(announcements.get(position).getMessage());
-
-                    holder.cancelBtn.setOnClickListener(v1 -> {
-                        holder.announcementInputTxt.setText("");
-                        holder.updateAnnouncement.setVisibility(View.GONE);
-                        holder.announcementTxt.setVisibility(View.VISIBLE);
-                    });
-                    holder.updateBtn.setOnClickListener(v12 -> {
-                        String teamId = announcements.get(holder.getAdapterPosition()).getTeam();
-                        String message = holder.announcementInputTxt.getText().toString();
-                        if (message.trim().equals("")) {
-                            return;
-                        }
-                        holder.announcementTxt.setVisibility(View.VISIBLE);
-                        holder.announcementTxt.setText(message);
-                        holder.announcementInputTxt.setText("");
-                        holder.updateAnnouncement.setVisibility(View.GONE);
-                        announcements.get(holder.getAdapterPosition()).setEdited("True");
-                        announcements.get(holder.getAdapterPosition()).setMessage(message);
-
-                        setAnnouncements(announcements);
-                        Database.getTeam(teamId).setAnnouncements(announcements, true);
-                        hideKeyboardFrom(context.getApplicationContext(), v12);
-                    });
-                }
-                if (item.getItemId() == R.id.delete) {
-                    confirmDialog();
-                    builder.setPositiveButton("Confirm",
-                            (dialog, which) -> {
-                                String teamId = announcements.get(holder.getAdapterPosition()).getTeam();
-                                announcements.remove(position);
-                                setAnnouncements(announcements);
-                                Database.getTeam(teamId).setAnnouncements(announcements, true);
-                            });
-                    builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
-                    });
-                    AlertDialog dialog = builder.create();
-                    dialog.show();
-                }
-                return false;
-            });
-            MenuInflater inflater = popup.getMenuInflater();
-            inflater.inflate(R.menu.actions, popup.getMenu());
-            popup.show();
+            optionsListener(v, holder, position);
         });
     }
 
@@ -146,6 +98,58 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
             announcementTxt = itemView.findViewById(R.id.announcementTxt);
             imgMenu = itemView.findViewById(R.id.imgMenu);
         }
+    }
+
+    public void optionsListener(View v, ViewHolder holder, int position) {
+        PopupMenu popup = new PopupMenu(context, v);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.edit) {
+                holder.updateAnnouncement.setVisibility(View.VISIBLE);
+                holder.announcementTxt.setVisibility(View.GONE);
+                holder.announcementInputTxt.setText(announcements.get(position).getMessage());
+
+                holder.cancelBtn.setOnClickListener(v1 -> {
+                    holder.announcementInputTxt.setText("");
+                    holder.updateAnnouncement.setVisibility(View.GONE);
+                    holder.announcementTxt.setVisibility(View.VISIBLE);
+                });
+                holder.updateBtn.setOnClickListener(v12 -> {
+                    String teamId = announcements.get(holder.getAdapterPosition()).getTeam();
+                    String message = holder.announcementInputTxt.getText().toString();
+                    if (message.trim().equals("")) {
+                        return;
+                    }
+                    holder.announcementTxt.setVisibility(View.VISIBLE);
+                    holder.announcementTxt.setText(message);
+                    holder.announcementInputTxt.setText("");
+                    holder.updateAnnouncement.setVisibility(View.GONE);
+                    announcements.get(holder.getAdapterPosition()).setEdited("True");
+                    announcements.get(holder.getAdapterPosition()).setMessage(message);
+
+                    setAnnouncements(announcements);
+                    Database.getTeam(teamId).setAnnouncements(announcements, true);
+                    hideKeyboardFrom(context.getApplicationContext(), v12);
+                });
+            }
+            if (item.getItemId() == R.id.delete) {
+                confirmDialog();
+                builder.setPositiveButton("Confirm",
+                        (dialog, which) -> {
+                            String teamId = announcements.get(holder.getAdapterPosition()).getTeam();
+                            announcements.remove(position);
+                            setAnnouncements(announcements);
+                            Database.getTeam(teamId).setAnnouncements(announcements, true);
+                        });
+                builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
+                });
+                AlertDialog dialog = builder.create();
+                dialog.show();
+            }
+            return false;
+        });
+        MenuInflater inflater = popup.getMenuInflater();
+        inflater.inflate(R.menu.actions, popup.getMenu());
+        popup.show();
     }
 
     public static void hideKeyboardFrom(Context context, View view) {

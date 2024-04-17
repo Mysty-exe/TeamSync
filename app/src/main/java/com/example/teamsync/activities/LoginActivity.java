@@ -17,6 +17,7 @@ import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Announcement;
 import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
+import com.github.leandroborgesferreira.loadingbutton.customViews.CircularProgressButton;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -54,7 +55,7 @@ public class LoginActivity extends AppCompatActivity {
 
         emailTxt = findViewById(R.id.emailLoginInputTxt);
         passwordTxt = findViewById(R.id.passwordLoginInputTxt);
-        MaterialButton loginBtn = findViewById(R.id.loginBtn);
+        CircularProgressButton loginBtn = findViewById(R.id.loginBtn);
 
         loginBtn.setOnClickListener(v -> loginListener());
     };

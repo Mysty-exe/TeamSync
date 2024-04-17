@@ -76,7 +76,7 @@ public class JoinChildsTeamActivity extends AppCompatActivity {
                 if (accountData == null) {
                     emailInput.setError("Couldn't find a player with this email.");
                     error.set(true);
-                } else if (!accountData.getString("type").equals("Player")) { // Makes sure the account found is a plaer
+                } else if (!accountData.getString("type").equals("Player")) { // Makes sure the account found is a player
                     emailInput.setError("Couldn't find a player with this email.");
                     error.set(true);
                 } else {

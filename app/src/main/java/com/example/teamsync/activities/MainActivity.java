@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.PopupMenu;
@@ -217,6 +218,9 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
+        MenuInflater inflater = popup.getMenuInflater();
+        inflater.inflate(R.menu.profile, popup.getMenu());
+        popup.show();
     };
 
     private void checkTeams () {

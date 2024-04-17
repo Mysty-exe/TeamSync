@@ -82,21 +82,18 @@ public class TeamActivity extends AppCompatActivity {
 
     private void profileListener(View v) {
         PopupMenu popup = new PopupMenu(TeamActivity.this, v); // Opens up a popup menu
-        popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem item) {
-                if (item.getItemId() == R.id.profile) { // Checks if profile button has been pressed
-                    startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class));
-                } else if (item.getItemId() == R.id.logout) {
-                    Database.logout(); // Logout of account
-                    Database.anonymousLogin(); // Anonymously login
-                    Database.clearCurrentAcc();
-                    // Switch Activity from Team Activity to Home Page Activity
-                    startActivity(new Intent(TeamActivity.this, HomePageActivity.class));
-                    finish();
-                }
-                return false;
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.profile) { // Checks if profile button has been pressed
+                startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class));
+            } else if (item.getItemId() == R.id.logout) {
+                Database.logout(); // Logout of account
+                Database.anonymousLogin(); // Anonymously login
+                Database.clearCurrentAcc();
+                // Switch Activity from Team Activity to Home Page Activity
+                startActivity(new Intent(TeamActivity.this, HomePageActivity.class));
+                finish();
             }
+            return false;
         });
         MenuInflater inflater = popup.getMenuInflater();
         inflater.inflate(R.menu.profile, popup.getMenu());

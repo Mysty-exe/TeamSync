@@ -81,6 +81,8 @@ public class HomePageActivity extends AppCompatActivity {
                                         }
                                     }
 
+                                    Database.setCurrentAcc(account);
+
 //                                    Changes activity from HomePage to MainPage
                                     Intent i = new Intent(HomePageActivity.this, MainActivity.class);
                                     startActivity(i);
