@@ -1,36 +1,30 @@
 package com.example.teamsync.activities;
 
+import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.util.Log;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.PopupMenu;
+import android.widget.RelativeLayout;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.annotation.SuppressLint;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.os.Handler;
-import android.util.Log;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-import android.view.View;
-import android.widget.PopupMenu;
-import android.widget.RelativeLayout;
-
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
+import com.example.teamsync.adapters.TeamsRecViewAdapter;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Team;
-import com.example.teamsync.adapters.TeamsRecViewAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.gson.Gson;
 
 import org.bson.Document;
-import org.bson.conversions.Bson;
-import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,17 +32,12 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private RecyclerView teamsRecView;
-    private TeamsRecViewAdapter adapter = new TeamsRecViewAdapter(this);
-    public TeamsRecViewAdapter getAdapter() {
-        return adapter;
-    }
-    private FloatingActionButton profileFab, addFab;
+    private final TeamsRecViewAdapter adapter = new TeamsRecViewAdapter(this);
+    private final Handler handler = new Handler();
     private AlertDialog.Builder builder;
-    private Handler handler = new Handler();
-    Gson gson = new Gson();
 
     private void confirmParentDialog(String email) {
+//        Dialog popup that asks if an email is your parents
         builder = new AlertDialog.Builder(this, R.style.DialogTheme);
         builder.setCancelable(true);
         builder.setTitle("Add Parent");
@@ -57,17 +46,20 @@ public class MainActivity extends AppCompatActivity {
 
     private void dialog(String args) {
         confirmParentDialog(args);
-        builder.setPositiveButton("Confirm",
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        // Add as parent
-                    }
+        builder.setPositiveButton("Confirm", // Listener to see if the "positive" button is pressed
+                (dialog, which) -> {
+//                        Document filter that filters through accounts with the email
+                    Document queryFilter = new Document("email", Database.currentAcc.getEmail());
+                    Database.accountCollection.findOne(queryFilter).getAsync(result -> {
+                        if (result.isSuccess()) {
+                            Document accountData = result.get(); // Sets accountData to the result of the function
+
+                            Account account = Database.setAccountFromDatabase(accountData);
+                            Database.updateAccount(account);
+                        }
+                    });
                 });
-        builder.setNegativeButton("Deny", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-            }
+        builder.setNegativeButton("Deny", (dialog, which) -> { // Listener to see if the "negative" button is pressed
         });
         AlertDialog dialog = builder.create();
         dialog.show();
@@ -78,69 +70,39 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        teamsRecView = findViewById(R.id.teamsRecView);
+//        Sets object views by their ids
+        RecyclerView teamsRecView = findViewById(R.id.teamsRecView);
+        FloatingActionButton addFab = findViewById(R.id.addFab);
+        FloatingActionButton profileFab = findViewById(R.id.profileFab);
 
+//        Sets adapter for the teams
         adapter.setTeamIds(Database.getCurrentAcc().getTeamIds());
         teamsRecView.setAdapter(adapter);
         teamsRecView.setLayoutManager(new LinearLayoutManager(this));
 
+//        Allows for the teams to be rearranged
         ItemTouchHelper itemTouchHelper = new ItemTouchHelper(simpleCallback);
         itemTouchHelper.attachToRecyclerView(teamsRecView);
 
         checkTeams();
 
+//        Checks if the account has any messages
         if (!Database.currentAcc.getMessages().isEmpty()) {
-            for (String message: Database.currentAcc.getMessages()) {
-                String[] parts = message.split("\\s+");
-                if (parts[0].equals("parent")) {
-                    confirmParentDialog(parts[1]);
-                }
+            for (String email : Database.currentAcc.getMessages()) {
+                dialog(email);
             }
+            Database.currentAcc.setMessages(new ArrayList<>());
+            Database.updateAccount(Database.currentAcc);
         }
 
-        addFab = findViewById(R.id.addFab);
-        profileFab = findViewById(R.id.profileFab);
+//        Listener to see if the add button has been pressed
+        addFab.setOnClickListener(v -> addTeamListener());
 
-        addFab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Log.i("Database", Database.getCurrentAcc().getType());
-                if (Database.getCurrentAcc().getType().equals("Coach")) {
-                    startActivity(new Intent(MainActivity.this, AddTeamActivity.class));
-                } else if (Database.getCurrentAcc().getType().equals("Player")) {
-                    startActivity(new Intent(MainActivity.this, JoinTeamActivity.class));
-                } else {
-                    startActivity(new Intent(MainActivity.this, JoinTeamActivity.class));
-                }
-            }
-        });
-        profileFab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                PopupMenu popup = new PopupMenu(MainActivity.this, v);
-                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    @Override
-                    public boolean onMenuItemClick(MenuItem item) {
-                        if (item.getItemId() == R.id.profile) {
-                            startActivity(new Intent(MainActivity.this, UserSettingsActivity.class));
-                        } else if (item.getItemId() == R.id.logout) {
-                            Database.logout();
-                            Database.anonymousLogin();
-                            Database.clearCurrentAcc();
-                            startActivity(new Intent(MainActivity.this, HomePageActivity.class));
-                            finish();
-                        }
-                        return false;
-                    }
-                });
-                MenuInflater inflater = popup.getMenuInflater();
-                inflater.inflate(R.menu.profile, popup.getMenu());
-                popup.show();
-            }
-        });
-        handler.post(runnable);
+//        Listener to see if the profile button has been pressed
+        profileFab.setOnClickListener(this::profileListener);
     }
 
+//    Allows for team cards to be dragged around
     ItemTouchHelper.SimpleCallback simpleCallback = new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.START | ItemTouchHelper.END, 0) {
         @Override
         public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
@@ -149,75 +111,74 @@ public class MainActivity extends AppCompatActivity {
             Collections.swap(adapter.getTeamIds(), fromPosition, toPosition);
             adapter.notifyItemMoved(fromPosition, toPosition);
             return false;
-        };
+        }
 
         @Override
         public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-
-        }
-    };
-
-    private final Runnable runnable = new Runnable() {
-        @Override
-        public void run() {
-            checkTeams();
-            handler.postDelayed(runnable, 100);
         }
     };
 
     @Override
     protected void onResume() {
         super.onResume();
-        adapter.setTeamIds(Database.getCurrentAcc().getTeamIds());
+        adapter.setTeamIds(Database.getCurrentAcc().getTeamIds()); // Resets team ids incase something changed
         checkTeams();
     }
 
+    @SuppressLint("MissingSuperCall")
+    @Override
+    public void onBackPressed () {
+    }
+
+    private final Runnable runnable = new Runnable() {
+        @Override
+        public void run() {
+            checkTeams(); // Runs this function every 0.1 second
+            handler.postDelayed(runnable, 100);
+        }
+    };
+
     public void addTeam(Team team) {
+        // Gets the list of teams from the database
         ArrayList<Team> teams = Database.getTeams();
-        teams.add(team);
+        teams.add(team); // Adds the team from the arguments
         Database.setTeams(teams);
 
+        // Adds the team id into the list of teamids of the account
         Account account = Database.getCurrentAcc();
         List<String> teamIds = account.getTeamIds();
         teamIds.add(team.getId());
         account.setTeamIds(teamIds);
 
+//        Document Filter that filters out all the accounts based on their email
         Document queryFilter = new Document().append("email", account.getEmail());
-
-        Log.i("Database", account.getTeamIds().toString());
         Database.accountCollection.findOne(queryFilter).getAsync(result -> {
             if (result.isSuccess()) {
-                Document accountData = result.get();
-                Document updatedDoc = new Document("_id", accountData.get("_id"))
-                        .append("userId", accountData.get("userId"))
-                        .append("email", accountData.get("email"))
-                        .append("name", accountData.get("name"))
-                        .append("type", accountData.get("type"))
-                        .append("teamids", account.getTeamIds());
-                Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> {
-                    if (result1.isSuccess()) {
-                        Log.i("Database", "Updated the team ids of the account");
-                    } else {
-                        Log.e("Database", "Error updating the teamids, " + result1.getError().toString());
-                    }
-                });
+                Document accountData = result.get(); // sets accountData to result of the function
+
+                if (accountData != null) {
+                    Document updatedDoc = new Document("_id", accountData.get("_id"))
+                            .append("userId", accountData.get("userId"))
+                            .append("email", accountData.get("email"))
+                            .append("name", accountData.get("name"))
+                            .append("type", accountData.get("type"))
+                            .append("teamids", account.getTeamIds());
+
+                    Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> {
+                        if (result1.isSuccess()) {
+                            Log.i("Database", "Updated the team ids of the account");
+                        } else {
+                            Log.e("Database", "Error updating the teamids of the account, " + result1.getError().toString());
+                        }
+                    });
+                } else {
+                    Log.e("Database", "Couldn't find the current user's account in the collection");
+                }
             }
         });
 
-        Document teamDocument = new Document("_id", new ObjectId(team.getId()))
-                .append("joincode", team.getJoinCode())
-                .append("name", team.getName())
-                .append("sport", team.getSport())
-                .append("coach", team.getCoach())
-                .append("age", team.getAge())
-                .append("gender", team.getGender())
-                .append("post", team.isPostAnnouncements())
-                .append("coaches", team.getCoaches())
-                .append("players", team.getPlayers())
-                .append("parents", new ArrayList<String>())
-                .append("announcements", team.getAnnouncements())
-                .append("events", team.getEvents());
-        Database.teamCollection.insertOne(teamDocument).getAsync(result -> {
+        Document teamDocument = Database.getDocumentFromTeam(team); // Gets document from team object
+        Database.teamCollection.insertOne(teamDocument).getAsync(result -> { // Inserts team document into team collection
             if (result.isSuccess()) {
                 Log.i("Database", "Team successfully inserted into database.");
             } else {
@@ -226,7 +187,40 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    public void checkTeams() {
+    private void addTeamListener() {
+        switch (Database.getCurrentAcc().getType()) { // Checks what type of account it is
+            case "Coach":
+                startActivity(new Intent(MainActivity.this, AddTeamActivity.class));
+                break;
+            case "Player":
+                startActivity(new Intent(MainActivity.this, JoinTeamActivity.class));
+                break;
+            case "Parent":
+                startActivity(new Intent(MainActivity.this, JoinChildsTeamActivity.class));
+                break;
+        }
+    }
+
+    private void profileListener(View v) {
+        PopupMenu popup = new PopupMenu(MainActivity.this, v); // Opens up a little popup menu
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.profile) { // Checks if the profile item has been pressed
+//                    Switches activity from MainActivity to UserSettingsActivity
+                startActivity(new Intent(MainActivity.this, UserSettingsActivity.class));
+            } else if (item.getItemId() == R.id.logout) {
+                Database.logout(); // Logouts of current account
+                Database.anonymousLogin();
+                Database.clearCurrentAcc(); // Clears the account from Database
+//                    Switches activity from MainActivity to HomePage
+                startActivity(new Intent(MainActivity.this, HomePageActivity.class));
+                finish();
+            }
+            return false;
+        });
+    };
+
+    private void checkTeams () {
+        // Sets the "not found" group visible or not based on if there are any teams the account is in
         RelativeLayout notFoundGroup = findViewById(R.id.notFoundGroup);
         RecyclerView teamsRecView = findViewById(R.id.teamsRecView);
         notFoundGroup.clearFocus();
@@ -238,10 +232,5 @@ public class MainActivity extends AppCompatActivity {
                 notFoundGroup.setVisibility(View.GONE);
             }
         }
-    }
-
-    @SuppressLint("MissingSuperCall")
-    @Override
-    public void onBackPressed() {
     }
 }

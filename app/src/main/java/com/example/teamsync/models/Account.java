@@ -103,7 +103,7 @@ public class Account implements Parcelable {
     }
 
     public void setType(String type) {
-        if (type.equals("Parent") || type.equals("Coach") || type.equals("Student")) {
+        if (type.equals("Parent") || type.equals("Coach") || type.equals("Player")) {
             this.type = type;
         }
     }

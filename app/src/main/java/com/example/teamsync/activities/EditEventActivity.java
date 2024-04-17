@@ -20,12 +20,11 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class EditEventActivity extends AppCompatActivity {
 
-    private ImageView exitBtn;
-    private MaterialButton editEventBtn;
-    private TextInputLayout eventNameInput, eventsDropdown, addressInput, notesInput;
+    private TextInputLayout eventNameInput, addressInput;
     private AutoCompleteTextView eventsChoice;
     private TextInputEditText eventNameInputTxt, addressInputTxt, notesInputTxt;
 
@@ -34,81 +33,84 @@ public class EditEventActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_editevent);
 
+//        Gets event object from the event fragment
         Intent intent = getIntent();
         Event event = intent.getParcelableExtra("Event");
 
+//        Resizes the window
         DisplayMetrics dm = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         int width = dm.widthPixels;
         int height = dm.heightPixels;
         getWindow().setLayout((int)(width * 0.9), (int)(height * 0.7));
 
-        exitBtn = findViewById(R.id.exitBtn);
+//        Set view objects in the layout with the id
+        MaterialButton editEventBtn = findViewById(R.id.editEventBtn);
+        ImageView exitBtn = findViewById(R.id.exitBtn);
         eventNameInput = findViewById(R.id.eventNameInput);
         eventNameInputTxt = findViewById(R.id.eventNameInputTxt);
         addressInput = findViewById(R.id.addressInput);
         addressInputTxt = findViewById(R.id.addressInputTxt);
-        notesInput = findViewById(R.id.notesInput);
         notesInputTxt = findViewById(R.id.notesInputTxt);
-        eventsDropdown = findViewById(R.id.eventsDropdown);
         eventsChoice = findViewById(R.id.eventChoice);
-        editEventBtn = findViewById(R.id.editEventBtn);
 
+//        Sets the event values
+        assert event != null;
         eventNameInputTxt.setText(event.getName());
         eventsChoice.setText(event.getType());
         addressInputTxt.setText(event.getPlace());
         notesInputTxt.setText(event.getNotes());
 
+//        Adds the event types in the dropdown and sets the adapter
         ArrayList<String> eventTypes = new ArrayList<>();
         eventTypes.add("Meeting");
         eventTypes.add("Practice");
         eventTypes.add("Game");
         eventTypes.add("Other");
-
         ArrayAdapter<String> eventTypesAdapter = new ArrayAdapter<>(
                 this, R.layout.item_adapter, eventTypes
         );
         eventsChoice.setAdapter(eventTypesAdapter);
 
-        exitBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
+        // Listener to check if exit button has been clicked and closes the window
+        exitBtn.setOnClickListener(v -> finish());
 
-        editEventBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                boolean error = false;
-                if (eventNameInputTxt.getText().toString().trim().isEmpty()) {
-                    eventNameInput.setError("You must enter an Event Name");
-                    error = true;
-                } else {
-                    eventNameInput.setError(null);
-                }
-
-                if (addressInputTxt.getText().toString().trim().isEmpty()) {
-                    addressInput.setError("You must enter an Address");
-                    error = true;
-                } else {
-                    addressInput.setError(null);
-                }
-
-                if (!error) {
-                    event.setName(eventNameInputTxt.getText().toString().trim());
-                    event.setType(eventsChoice.getText().toString());
-                    event.setPlace(addressInputTxt.getText().toString().trim());
-                    event.setNotes(notesInputTxt.getText().toString().trim());
-                    editEvent(event);
-                    Toast.makeText(EditEventActivity.this, "Event Edited", Toast.LENGTH_SHORT).show();
-                    finish();
-                }
-            }
-        });
+        // Listener to check if the edit event button has been clicked
+        editEventBtn.setOnClickListener(v -> editEventListener(event));
     }
 
-    public void editEvent(Event event) {
+    private void editEventListener(Event event) {
+        boolean error = false;
+//            Ensures event name is not empty
+        if (eventNameInputTxt.getText().toString().trim().isEmpty()) {
+            eventNameInput.setError("You must enter an Event Name");
+            error = true;
+        } else {
+            eventNameInput.setError(null);
+        }
+
+//            Ensures address is not empty
+        if (addressInputTxt.getText().toString().trim().isEmpty()) {
+            addressInput.setError("You must enter an Address");
+            error = true;
+        } else {
+            addressInput.setError(null);
+        }
+
+//            Checks for an error
+        if (!error) {
+//                Edits event object and sets it
+            event.setName(eventNameInputTxt.getText().toString().trim());
+            event.setType(eventsChoice.getText().toString());
+            event.setPlace(addressInputTxt.getText().toString().trim());
+            event.setNotes(Objects.requireNonNull(notesInputTxt.getText()).toString().trim());
+            editEvent(event);
+            Toast.makeText(EditEventActivity.this, "Event Edited", Toast.LENGTH_SHORT).show();
+            finish();
+        }
+    }
+
+    private void editEvent(Event event) {
         ArrayList<Event> events = Database.getTeam(Database.getCurrentAcc().getActiveTeam()).getEvents();
         for(int i = 0; i < events.size(); i++) {
             if (events.get(i).getId().equals(event.getId())) {

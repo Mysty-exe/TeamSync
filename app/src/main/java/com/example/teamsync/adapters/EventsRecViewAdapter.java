@@ -29,10 +29,9 @@ import com.example.teamsync.models.Event;
 import java.util.ArrayList;
 
 public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdapter.ViewHolder> {
-    private RecyclerView recyclerView;
-    private ArrayList<Event> events = new ArrayList<>();
+    private final ArrayList<Event> events = new ArrayList<>();
     private AlertDialog.Builder builder;
-    private Context context;
+    private final Context context;
 
     public ArrayList<Event> getEvents() {
         return events;
@@ -64,54 +63,42 @@ public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdap
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.itemView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(context, ViewEventActivity.class);
-                intent.putExtra("Event", (Parcelable) events.get(position));
-                context.startActivity(intent);
-            }
+    public void onBindViewHolder(@NonNull ViewHolder holder, @SuppressLint("RecyclerView") int position) {
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, ViewEventActivity.class);
+            intent.putExtra("Event", (Parcelable) events.get(position));
+            context.startActivity(intent);
         });
-        holder.imgMenu.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                PopupMenu popup = new PopupMenu(context, v);
-                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    @Override
-                    public boolean onMenuItemClick(MenuItem item) {
-                        if (item.getItemId() == R.id.edit) {
-                            Intent intent = new Intent(context, EditEventActivity.class);
-                            intent.putExtra("Event", events.get(position));
-                            context.startActivity(intent);
-                        }
-                        if (item.getItemId() == R.id.delete) {
-                            confirmDialog();
-                            builder.setPositiveButton("Confirm",
-                                    new DialogInterface.OnClickListener() {
-                                        @Override
-                                        public void onClick(DialogInterface dialog, int which) {
-                                            events.remove(holder.getAdapterPosition());
-                                            setEvents(events);
-                                            Database.getTeam(Database.getCurrentAcc().getActiveTeam()).setEvents(events, true);
-                                            Toast.makeText(context, "Event Deleted", Toast.LENGTH_SHORT).show();
-                                        }
-                                    });
-                            builder.setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialog, int which) {
-                                }
+        holder.imgMenu.setOnClickListener(v -> {
+            PopupMenu popup = new PopupMenu(context, v);
+            popup.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == R.id.edit) {
+                    Intent intent = new Intent(context, EditEventActivity.class);
+                    intent.putExtra("Event", events.get(position));
+                    context.startActivity(intent);
+                }
+                if (item.getItemId() == R.id.delete) {
+                    confirmDialog();
+                    builder.setPositiveButton("Confirm",
+                            (dialog, which) -> {
+                                events.remove(holder.getAdapterPosition());
+                                setEvents(events);
+                                Database.getTeam(Database.getCurrentAcc().getActiveTeam()).setEvents(events, true);
+                                Toast.makeText(context, "Event Deleted", Toast.LENGTH_SHORT).show();
                             });
-                            AlertDialog dialog = builder.create();
-                            dialog.show();
+                    builder.setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
                         }
-                        return false;
-                    }
-                });
-                MenuInflater inflater = popup.getMenuInflater();
-                inflater.inflate(R.menu.actions, popup.getMenu());
-                popup.show();
-            }
+                    });
+                    AlertDialog dialog = builder.create();
+                    dialog.show();
+                }
+                return false;
+            });
+            MenuInflater inflater = popup.getMenuInflater();
+            inflater.inflate(R.menu.actions, popup.getMenu());
+            popup.show();
         });
         holder.event.setText(events.get(position).getName());
         holder.type.setText(events.get(position).getType());
@@ -124,13 +111,13 @@ public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdap
         return events.size();
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder {
-        private TextView event, type, time, address;
-        private ImageView imgMenu;
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        private final TextView event, type, time, address;
+        private final ImageView imgMenu;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            recyclerView = itemView.findViewById(R.id.eventsRecyclerView);
+            RecyclerView recyclerView = itemView.findViewById(R.id.eventsRecyclerView);
             event = itemView.findViewById(R.id.eventTxt);
             type = itemView.findViewById(R.id.eventTypeTxt);
             time = itemView.findViewById(R.id.timeTxt);

@@ -7,9 +7,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -27,7 +25,6 @@ import com.google.gson.Gson;
 
 public class TeamActivity extends AppCompatActivity {
     FragmentManager fragmentManager = getSupportFragmentManager();
-    Gson gson = new Gson();
     BottomNavigationView menu;
     FloatingActionButton profileFab;
     Fragment currentFragment;
@@ -37,50 +34,31 @@ public class TeamActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_team);
 
+        // Get bottom navigation menu based on type of account
         menu = findViewById(R.id.bottom_navigation);
         if (Database.currentAcc.getType().equals("Coach")) {
             menu.inflateMenu(R.menu.bottom_navigation_menu_coach);
         } else {
             menu.inflateMenu(R.menu.bottom_navigation_menu_rest);
         }
-        profileFab = findViewById(R.id.profileFab);
+        profileFab = findViewById(R.id.profileFab); // Set profile view object based on id
 
+        // Check if there was a fragment saved and switches to it if there is
         if (savedInstanceState != null) {
             currentFragment = fragmentManager.getFragment(savedInstanceState, "Fragment");
             replaceFragment(currentFragment);
-        } else {
+        } else { // Switches to the fragment based on the selected item in bottom navigation view
             commenceNavigation(menu.getSelectedItemId());
         }
 
+        // Listens for menu item clicks
         menu.setOnItemSelectedListener(item -> {
             commenceNavigation(item.getItemId());
             return true;
         });
 
-        profileFab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                PopupMenu popup = new PopupMenu(TeamActivity.this, v);
-                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    @Override
-                    public boolean onMenuItemClick(MenuItem item) {
-                        if (item.getItemId() == R.id.profile) {
-                            startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class));
-                        } else if (item.getItemId() == R.id.logout) {
-                            Database.logout();
-                            Database.anonymousLogin();
-                            Database.clearCurrentAcc();
-                            startActivity(new Intent(TeamActivity.this, HomePageActivity.class));
-                            finish();
-                        }
-                        return false;
-                    }
-                });
-                MenuInflater inflater = popup.getMenuInflater();
-                inflater.inflate(R.menu.profile, popup.getMenu());
-                popup.show();
-            }
-        });
+        // Listener that checks if the profile button has been pressed
+        profileFab.setOnClickListener(this::profileListener);
     }
 
     @Override
@@ -90,6 +68,7 @@ public class TeamActivity extends AppCompatActivity {
     }
 
     private void commenceNavigation(int item) {
+        // Checks which menu button has been pressed
         if (item == R.id.home) {
             goHome();
         } else if (item == R.id.events) {
@@ -99,6 +78,29 @@ public class TeamActivity extends AppCompatActivity {
         } else if (item == R.id.settings) {
             goSettings();
         }
+    }
+
+    private void profileListener(View v) {
+        PopupMenu popup = new PopupMenu(TeamActivity.this, v); // Opens up a popup menu
+        popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                if (item.getItemId() == R.id.profile) { // Checks if profile button has been pressed
+                    startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class));
+                } else if (item.getItemId() == R.id.logout) {
+                    Database.logout(); // Logout of account
+                    Database.anonymousLogin(); // Anonymously login
+                    Database.clearCurrentAcc();
+                    // Switch Activity from Team Activity to Home Page Activity
+                    startActivity(new Intent(TeamActivity.this, HomePageActivity.class));
+                    finish();
+                }
+                return false;
+            }
+        });
+        MenuInflater inflater = popup.getMenuInflater();
+        inflater.inflate(R.menu.profile, popup.getMenu());
+        popup.show();
     }
 
     private void goHome() {

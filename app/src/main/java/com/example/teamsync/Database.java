@@ -3,12 +3,8 @@ package com.example.teamsync;
 import static java.lang.String.valueOf;
 
 import android.app.Application;
-import android.content.Intent;
-import android.os.Handler;
 import android.util.Log;
 
-import com.example.teamsync.activities.HomePageActivity;
-import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Announcement;
 import com.example.teamsync.models.Event;
@@ -31,12 +27,10 @@ import io.realm.Realm;
 import io.realm.mongodb.App;
 import io.realm.mongodb.AppConfiguration;
 import io.realm.mongodb.Credentials;
-import io.realm.mongodb.RealmResultTask;
 import io.realm.mongodb.User;
 import io.realm.mongodb.mongo.MongoClient;
 import io.realm.mongodb.mongo.MongoCollection;
 import io.realm.mongodb.mongo.MongoDatabase;
-import io.realm.mongodb.mongo.iterable.MongoCursor;
 
 public class Database extends Application {
 
@@ -47,10 +41,25 @@ public class Database extends Application {
     public static MongoCollection<Document> accountCollection;
     public static MongoCollection<Document> teamCollection;
     public static ArrayList<Team> teams = new ArrayList<>();
-    private static Handler handler = new Handler();
 
-    public static boolean notInitialized() {
-        return mongoClient == null;
+
+    public static Account getCurrentAcc() {
+        return Database.currentAcc;
+    }
+
+    public static void setCurrentAcc(Account currentAcc) {
+        Database.currentAcc = currentAcc;
+    }
+    public static void clearCurrentAcc() {
+        Database.currentAcc = null;
+    }
+
+    public static ArrayList<Team> getTeams() {
+        return Database.teams;
+    }
+
+    public static void setTeams(ArrayList<Team> teams) {
+        Database.teams = teams;
     }
 
     public static void userInit() {
@@ -76,7 +85,9 @@ public class Database extends Application {
     }
 
     public static void logout() {
-        app.currentUser().logOutAsync(result -> {
+        User user = app.currentUser();
+        assert user != null;
+        user.logOutAsync(result -> {
             if (result.isSuccess()) {
                 Log.i("Database", "Successfully logged out the user.");
             } else {
@@ -85,24 +96,12 @@ public class Database extends Application {
         });
     }
 
-    public static void iterateCollection(MongoCollection<Document> collection) {
-        RealmResultTask<MongoCursor<Document>> iterator = collection.find(new Document()).iterator();
-        iterator.getAsync(result -> {
-            if (result.isSuccess()) {
-                MongoCursor<Document> results = result.get();
-                while (results.hasNext()) {
-                    Document document = results.next();
-                    Log.i("Database", "Document, " + document.toString());
-                }
-            } else {
-                Log.e("Database", "Error, " + result.getError().toString());
-            }
-        });
-    }
+    public static void registerNewAccount(Account account) {
+        User user = app.currentUser();
+        assert user != null;
 
-    public static void addNewAccount(Account account) {
         accountCollection.insertOne(new Document("_id", new ObjectId())
-                .append("userId", new ObjectId(app.currentUser().getId()))
+                .append("userId", new ObjectId(user.getId()))
                 .append("email", account.getEmail())
                 .append("name", account.getFullName())
                 .append("type", "none")
@@ -130,6 +129,7 @@ public class Database extends Application {
             }
         }
 
+        // Creates a thread like object that can take in arguments
         ExecutorService executor = Executors.newFixedThreadPool(1);
         Callable<Document> callable = new MyCallable();
         Future<Document> future = executor.submit(callable);
@@ -152,26 +152,6 @@ public class Database extends Application {
         return account;
     }
 
-
-    public static Account getCurrentAcc() {
-        return Database.currentAcc;
-    }
-
-    public static void setCurrentAcc(Account currentAcc) {
-        Database.currentAcc = currentAcc;
-    }
-    public static void clearCurrentAcc() {
-        Database.currentAcc = null;
-    }
-
-    public static ArrayList<Team> getTeams() {
-        return Database.teams;
-    }
-
-    public static void setTeams(ArrayList<Team> teams) {
-        Database.teams = teams;
-    }
-
     public static Team getTeam(String id) {
         for (Team t: teams) {
             if (t.getId().equals(id)) {
@@ -181,15 +161,70 @@ public class Database extends Application {
         return null;
     }
 
-    public static void updateAccount(Account account) {
-        Document queryFilter = new Document("_id", new ObjectId(account.getId()));
-        Document updatedDoc = new Document("_id", new ObjectId(account.getId()))
-                .append("userId", new ObjectId(account.getUserId()))
+    public static Account setAccountFromDatabase(Document accountData) {
+        Account account = new Account(accountData.getString("name"), accountData.getString("email"));
+        account.setType(accountData.getString("type"));
+        account.setUserId(accountData.getObjectId("userId").toString());
+        account.setId(accountData.getObjectId("_id").toString());
+        account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
+        account.setMessages(accountData.get("messages", new ArrayList<>()));
+        return account;
+    }
+
+    public static Team setTeamFromDatabase(Document teamData) {
+        Team team = new Team(teamData.getString("name"), teamData.getString("sport"), teamData.getString("coach"), teamData.getString("age"), teamData.getString("gender"));
+        team.setJoinCode(teamData.getString("joincode"));
+        team.setId(teamData.getObjectId("_id").toString());
+        team.setPostAnnouncements(teamData.getBoolean("post", false));
+        team.setCoaches(teamData.get("coaches", new ArrayList<>()));
+        team.setPlayers(teamData.get("players", new ArrayList<>()));
+
+        ArrayList<Announcement> teamAnnouncements = new ArrayList<>();
+        ArrayList<ArrayList> dataAnnouncements = teamData.get("announcements", new ArrayList<>());
+        for (ArrayList a: dataAnnouncements) {
+            teamAnnouncements.add(new Announcement(a.get(0).toString(), a.get(1).toString(), a.get(2).toString(), a.get(3).toString(), a.get(4).toString()));
+        }
+        team.setAnnouncements(teamAnnouncements, false);
+
+        ArrayList<Event> teamEvents = new ArrayList<>();
+        ArrayList<ArrayList> dataEvents = teamData.get("events", new ArrayList<>());
+        for (ArrayList e: dataEvents) {
+            teamEvents.add(new Event(e.get(0).toString(), e.get(1).toString(), e.get(2).toString(), e.get(3).toString(), e.get(4).toString(), e.get(5).toString()));
+        }
+        team.setEvents(teamEvents, false);
+
+        return team;
+    }
+
+    public static Document getDocumentFromAccount(Account account) {
+        return new Document("_id", account.getId())
+                .append("userId", account.getUserId())
                 .append("email", account.getEmail())
                 .append("name", account.getFullName())
                 .append("type", account.getType())
                 .append("teamids", account.getTeamIds())
                 .append("messages", account.getMessages());
+    }
+
+    public static Document getDocumentFromTeam(Team team) {
+        return new Document("_id", new ObjectId(team.getId()))
+                .append("joincode", team.getJoinCode())
+                .append("name", team.getName())
+                .append("sport", team.getSport())
+                .append("coach", team.getCoach())
+                .append("age", team.getAge())
+                .append("gender", team.getGender())
+                .append("post", team.isPostAnnouncements())
+                .append("coaches", team.getCoaches())
+                .append("players", team.getPlayers())
+                .append("parents", team.getParents())
+                .append("announcements", team.getAnnouncements())
+                .append("events", team.getEvents());
+    }
+
+    public static void updateAccount(Account account) {
+        Document queryFilter = new Document("email", account.getEmail());
+        Document updatedDoc = getDocumentFromAccount(account);
 
         accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
             if (result.isSuccess()) {
@@ -202,19 +237,8 @@ public class Database extends Application {
 
     public static void updateTeam(Team team) {
         Document queryFilter = new Document("_id", new ObjectId(team.getId()));
-        Document updatedDoc = new Document("_id", new ObjectId(team.getId()))
-                .append("joincode", team.getJoinCode())
-                .append("name", team.getName())
-                .append("sport", team.getSport())
-                .append("coach", team.getCoach())
-                .append("age", team.getAge())
-                .append("gender", team.getGender())
-                .append("post", team.isPostAnnouncements())
-                .append("coaches", team.getCoaches())
-                .append("players", team.getPlayers())
-                .append("parents", new ArrayList<String>())
-                .append("announcements", team.getAnnouncements())
-                .append("events", team.getEvents());
+        Document updatedDoc = getDocumentFromTeam(team);
+
         Database.teamCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
             if (result.isSuccess()) {
                 Log.i("Database", "Successfully updated team settings");
@@ -265,7 +289,7 @@ public class Database extends Application {
         ArrayList<ArrayList> announcements = new ArrayList<>();
         for (Announcement a: team.getAnnouncements()) {
             ArrayList<String> announcement = new ArrayList<>();
-            announcement.add(a.getSender());
+            announcement.add(a.getSenderId());
             announcement.add(a.getTime());
             announcement.add(a.getMessage());
             announcement.add(a.getTeam());
@@ -301,16 +325,17 @@ public class Database extends Application {
     public void onCreate() {
         super.onCreate();
         Realm.init(this);
-        app = new App(new AppConfiguration.Builder("devicesync-govvl").build());
+        String appId = "devicesync-govvl";
+        app = new App(new AppConfiguration.Builder(appId).build());
         if (app.currentUser() != null) {
             Credentials.Provider provider = app.currentUser().getIdentities().get(app.currentUser().getIdentities().size() - 1).getProvider();
             if (valueOf(provider).equals("ANONYMOUS")) {
                 app.currentUser().logOutAsync(it -> {
                     if (it.isSuccess()) {
-                        Log.v("Database", "Successfully logged out.");
+                        Log.i("Database", "Successfully logged out of account.");
                         anonymousLogin();
                     } else {
-                        Log.e("Database", "Error logging out, " + it.getError().toString());
+                        Log.e("Database", "Error logging out of account, " + it.getError().toString());
                     }
                 });
             } else {

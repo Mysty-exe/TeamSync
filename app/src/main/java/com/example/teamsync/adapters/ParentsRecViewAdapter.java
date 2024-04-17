@@ -12,28 +12,20 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
-import com.example.teamsync.activities.HomePageActivity;
 
 import java.util.ArrayList;
 
 public class ParentsRecViewAdapter extends RecyclerView.Adapter<ParentsRecViewAdapter.ViewHolder> {
-    private RecyclerView recyclerView;
-    private ArrayList<String> parents = new ArrayList<>();
-    private Context context;
-
-    public ArrayList<String> getParents() {
-        return parents;
-    }
+    private final ArrayList<String> parents = new ArrayList<>();
 
     @SuppressLint("NotifyDataSetChanged")
-    public void setPlayers(ArrayList<String> players) {
+    public void setParents(ArrayList<String> players) {
         this.parents.clear();
         this.parents.addAll(players);
         notifyDataSetChanged();
     }
 
     public ParentsRecViewAdapter(Context context) {
-        this.context = context;
     }
 
     @NonNull
@@ -53,12 +45,12 @@ public class ParentsRecViewAdapter extends RecyclerView.Adapter<ParentsRecViewAd
         return parents.size();
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder {
-        private TextView personTxt;
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        private final TextView personTxt;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            recyclerView = itemView.findViewById(R.id.playersRecView);
+            RecyclerView recyclerView = itemView.findViewById(R.id.playersRecView);
             personTxt = itemView.findViewById(R.id.personTxt);
         }
     }

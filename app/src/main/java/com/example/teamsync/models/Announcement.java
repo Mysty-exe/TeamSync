@@ -4,10 +4,14 @@ import java.util.UUID;
 
 public class Announcement {
     private String id = UUID.randomUUID().toString();
-    private String sender, time, message, team, edited;
+    private final String senderId;
+    private final String time;
+    private String message;
+    private String team;
+    private String edited;
 
-    public Announcement(String sender, String time, String message, String team, String edited) {
-        this.sender = sender;
+    public Announcement(String senderId, String time, String message, String team, String edited) {
+        this.senderId = senderId;
         this.time = time;
         this.message = message;
         this.team = team;
@@ -22,20 +26,12 @@ public class Announcement {
         this.id = id;
     }
 
-    public String getSender() {
-        return sender;
-    }
-
-    public void setSender(String sender) {
-        this.sender = sender;
+    public String getSenderId() {
+        return senderId;
     }
 
     public String getTime() {
         return time;
-    }
-
-    public void setTime(String time) {
-        this.time = time;
     }
 
     public String getMessage() {

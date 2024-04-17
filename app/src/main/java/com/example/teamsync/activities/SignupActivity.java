@@ -34,7 +34,7 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     public void replaceFragment(Fragment fragment, boolean addBack) {
-        if (addBack) {
+        if (addBack) { // Determines whether the user should be able to go back to the fragment
             fragmentManager.beginTransaction().replace(R.id.signupFragment, fragment).addToBackStack(null).commit();
         } else {
             fragmentManager.beginTransaction().replace(R.id.signupFragment, fragment).commit();

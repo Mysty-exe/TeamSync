@@ -5,6 +5,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,13 +18,7 @@ import com.example.teamsync.activities.HomePageActivity;
 import java.util.ArrayList;
 
 public class PlayersRecViewAdapter extends RecyclerView.Adapter<PlayersRecViewAdapter.ViewHolder> {
-    private RecyclerView recyclerView;
-    private ArrayList<String> players = new ArrayList<>();
-    private Context context;
-
-    public ArrayList<String> getPlayers() {
-        return players;
-    }
+    private final ArrayList<String> players = new ArrayList<>();
 
     @SuppressLint("NotifyDataSetChanged")
     public void setPlayers(ArrayList<String> players) {
@@ -33,7 +28,6 @@ public class PlayersRecViewAdapter extends RecyclerView.Adapter<PlayersRecViewAd
     }
 
     public PlayersRecViewAdapter(Context context) {
-        this.context = context;
     }
 
     @NonNull
@@ -46,6 +40,9 @@ public class PlayersRecViewAdapter extends RecyclerView.Adapter<PlayersRecViewAd
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         holder.personTxt.setText(Database.getAccount(players.get(position)).getFullName());
+        holder.imgMenu.setOnClickListener(v -> {
+            
+        });
     }
 
     @Override
@@ -54,11 +51,13 @@ public class PlayersRecViewAdapter extends RecyclerView.Adapter<PlayersRecViewAd
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        private TextView personTxt;
+        private final ImageView imgMenu;
+        private final TextView personTxt;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            recyclerView = itemView.findViewById(R.id.playersRecView);
+            imgMenu = itemView.findViewById(R.id.imgMenu);
+            RecyclerView recyclerView = itemView.findViewById(R.id.playersRecView);
             personTxt = itemView.findViewById(R.id.personTxt);
         }
     }

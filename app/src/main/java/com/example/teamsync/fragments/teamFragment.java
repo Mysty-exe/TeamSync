@@ -22,49 +22,40 @@ import com.example.teamsync.models.Team;
 
 public class teamFragment extends Fragment {
 
-    private View view;
-    private RelativeLayout coachesGroup, playersGroup, parentsGroup;
-    private RecyclerView coachesRecView, playersRecView, parentsRecView;
-    private CoachesRecViewAdapter coachesAdapter;
-    private PlayersRecViewAdapter playersAdapter;
-    private ParentsRecViewAdapter parentsAdapter;
-    public CoachesRecViewAdapter getCoachesAdapter() {
-        return coachesAdapter;
-    }
-    public PlayersRecViewAdapter getPlayersAdapter() {
-        return playersAdapter;
-    }
-    public ParentsRecViewAdapter getParentsAdapter() {
-        return parentsAdapter;
-    }
-
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        view = inflater.inflate(R.layout.fragment_team, container, false);
-        Team team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
+        View view = inflater.inflate(R.layout.fragment_team, container, false);
+        Team team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Gets team from Database list
+        assert team != null;
 
-        coachesGroup = view.findViewById(R.id.coaches);
-        playersGroup = view.findViewById(R.id.players);
-        parentsGroup = view.findViewById(R.id.parents);
-        coachesRecView = view.findViewById(R.id.coachesRecView);
-        playersRecView = view.findViewById(R.id.playersRecView);
+        // Sets layout and recycler view objects based on their id
+        RelativeLayout coachesGroup = view.findViewById(R.id.coaches);
+        RelativeLayout playersGroup = view.findViewById(R.id.players);
+        RelativeLayout parentsGroup = view.findViewById(R.id.parents);
+        RecyclerView coachesRecView = view.findViewById(R.id.coachesRecView);
+        RecyclerView playersRecView = view.findViewById(R.id.playersRecView);
+        RecyclerView parentsRecView = view.findViewById(R.id.parentsRecView);
 
-        coachesAdapter = new CoachesRecViewAdapter(getContext());
+        // Sets coaches adapter
+        CoachesRecViewAdapter coachesAdapter = new CoachesRecViewAdapter(getContext());
         coachesAdapter.setCoaches(team.getCoaches());
         coachesRecView.setAdapter(coachesAdapter);
         coachesRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        playersAdapter = new PlayersRecViewAdapter(getContext());
+        // Sets players adapter
+        PlayersRecViewAdapter playersAdapter = new PlayersRecViewAdapter(getContext());
         playersAdapter.setPlayers(team.getPlayers());
         playersRecView.setAdapter(playersAdapter);
         playersRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        parentsAdapter = new ParentsRecViewAdapter(getContext());
-        parentsAdapter.setPlayers(team.getParents());
+        // Sets parent adapter
+        ParentsRecViewAdapter parentsAdapter = new ParentsRecViewAdapter(getContext());
+        parentsAdapter.setParents(team.getParents());
         parentsRecView.setAdapter(parentsAdapter);
         parentsRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        // Checks if any of the lists are empty
         if (team.getCoaches().isEmpty()) {
             coachesGroup.setVisibility(View.GONE);
         } if (team.getPlayers().isEmpty()) {

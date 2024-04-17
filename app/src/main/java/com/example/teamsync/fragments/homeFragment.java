@@ -4,13 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import android.os.Handler;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +12,10 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
@@ -29,27 +27,20 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import org.bson.Document;
-import org.bson.types.ObjectId;
-
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 
 public class homeFragment extends Fragment {
-    private RecyclerView announcementsRecView;
     private LinearLayout announcementBtns;
-    private RelativeLayout notFound, announcement;
+    private RelativeLayout notFound;
     private TextInputLayout announcementInput;
     private TextInputEditText announcementTxt;
-    private MaterialButton cancelBtn, postBtn;
-    private TextView teamName, coachName, joinCode;
     private AnnouncementsRecViewAdapter adapter;
     public AnnouncementsRecViewAdapter getAdapter() {
         return adapter;
     }
-    private Handler handler = new Handler();
+    private final Handler handler = new Handler();
     private View view;
     private Team team;
 
@@ -57,79 +48,85 @@ public class homeFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         view = inflater.inflate(R.layout.fragment_home, container, false);
-        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
+        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Sets team based on team in Database list
 
-        announcementsRecView = view.findViewById(R.id.announcementsRecView);
+        // Sets view objects based on their ids
+        RecyclerView announcementsRecView = view.findViewById(R.id.announcementsRecView);
+        RelativeLayout announcement = view.findViewById(R.id.announcement);
+        MaterialButton cancelBtn = view.findViewById(R.id.cancelBtn);
+        MaterialButton postBtn = view.findViewById(R.id.postBtn);
+        TextView teamName = view.findViewById(R.id.teamNameTxt);
+        TextView coachName = view.findViewById(R.id.coachTxt);
+        TextView joinCode = view.findViewById(R.id.joinCodeTxt);
         announcementInput = view.findViewById(R.id.announcementInput);
         announcementTxt = view.findViewById(R.id.announcementInputTxt);
         announcementBtns = view.findViewById(R.id.announcementBtns);
-        announcement = view.findViewById(R.id.announcement);
         notFound = view.findViewById(R.id.notFoundGroup);
-        cancelBtn = view.findViewById(R.id.cancelBtn);
-        postBtn = view.findViewById(R.id.postBtn);
-        teamName = view.findViewById(R.id.teamNameTxt);
-        coachName = view.findViewById(R.id.coachTxt);
-        joinCode = view.findViewById(R.id.joinCodeTxt);
 
         teamName.setText(team.getName());
         coachName.setText(Database.getAccount(team.getCoach()).getFullName());
-        joinCode.setText("Join Code: " + team.getJoinCode());
+        String joinCodeTxt = "Join Code: " + team.getJoinCode();
+        joinCode.setText(joinCodeTxt);
 
-        if (team.getAnnouncements().isEmpty()) {
+        if (team.getAnnouncements().isEmpty()) { // Checks if there are any announcements
             notFound.setVisibility(View.VISIBLE);
         } else {
             notFound.setVisibility(View.INVISIBLE);
         }
 
+        // Checks if account isn't a coach or if the person isn't allowed to post announcements
         if (!Database.currentAcc.getType().equals("Coach") && !team.isPostAnnouncements()) {
             announcement.setVisibility(View.GONE);
         }
 
+        // Sets announcements adapter
         adapter = new AnnouncementsRecViewAdapter(getContext());
         adapter.setAnnouncements(team.getAnnouncements());
         announcementsRecView.setAdapter(adapter);
         announcementsRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        announcementTxt.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-            @Override
-            public void onFocusChange(View v, boolean hasFocus) {
-                if (hasFocus) {
-                    announcementBtns.setVisibility(View.VISIBLE);
-                }
+        // Listener to see if announcement text field has been pressed
+        announcementTxt.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                announcementBtns.setVisibility(View.VISIBLE);
             }
         });
 
-        cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                announcementBtns.setVisibility(View.GONE);
-                announcementTxt.setText("");
-                hideKeyboardFrom(getContext(), v);
-                announcementInput.clearFocus();
-            }
+        // Listener to see if cancel button has been pressed
+        cancelBtn.setOnClickListener(v -> {
+            announcementBtns.setVisibility(View.GONE);
+            announcementTxt.setText("");
+            hideKeyboardFrom(getContext(), v);
+            announcementInput.clearFocus();
         });
 
-        postBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (announcementTxt.getText().toString().trim().isEmpty()) {
-                    return;
-                }
-                Date currentTime = Calendar.getInstance().getTime();
-                boolean isPM = (currentTime.getHours() >= 12);
-                @SuppressLint("DefaultLocale") String time = String.format("%02d:%02d %s", (currentTime.getHours() == 12 || currentTime.getHours() == 0) ? 12 : currentTime.getHours() % 12, currentTime.getMinutes(), isPM ? "PM" : "AM");
-                Announcement announcement = new Announcement(Database.getCurrentAcc().getFullName(), time, announcementTxt.getText().toString(), team.getId(), "False");
-                ArrayList<Announcement> announcements = team.getAnnouncements();;
-                announcements.add(0, announcement);
-                adapter.setAnnouncements(announcements);
-                announcementTxt.setText("");
-                hideKeyboardFrom(getContext(), v);
-                announcementInput.clearFocus();
-                announcementBtns.setVisibility(View.GONE);
-                notFound.setVisibility(View.INVISIBLE);
-                team.setAnnouncements(announcements, true);
-                Database.updateAnnouncementsOnDatabase(team);
+        // Listener to see if post button has been clicked
+        postBtn.setOnClickListener(v -> {
+            if (announcementTxt.getText().toString().trim().isEmpty()) { // Checks to see if announcement is empty
+                return;
             }
+
+            // Gets current date
+            Date currentTime = Calendar.getInstance().getTime();
+            boolean isPM = (currentTime.getHours() >= 12);
+            @SuppressLint("DefaultLocale") String time = String.format("%02d:%02d %s", (currentTime.getHours() == 12 || currentTime.getHours() == 0) ? 12 : currentTime.getHours() % 12, currentTime.getMinutes(), isPM ? "PM" : "AM");
+
+            // Sets announcement object and updates adapter
+            Announcement announcement1 = new Announcement(Database.getCurrentAcc().getFullName(), time, announcementTxt.getText().toString(), team.getId(), "False");
+            ArrayList<Announcement> announcements = team.getAnnouncements();;
+            announcements.add(0, announcement1);
+            adapter.setAnnouncements(announcements);
+
+            // Closes up announcement text field
+            announcementTxt.setText("");
+            hideKeyboardFrom(getContext(), v);
+            announcementInput.clearFocus();
+            announcementBtns.setVisibility(View.GONE);
+            notFound.setVisibility(View.INVISIBLE);
+
+            // Updates team announcements
+            team.setAnnouncements(announcements, true);
+            Database.updateAnnouncementsOnDatabase(team);
         });
         handler.post(runnable);
 

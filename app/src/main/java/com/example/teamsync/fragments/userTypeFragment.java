@@ -39,9 +39,12 @@ public class userTypeFragment extends Fragment {
 
         view = inflater.inflate(R.layout.fragment_user_type, container, false);
 
+        // Gets account argument from previous fragment
         Bundle bundle = getArguments();
+        assert bundle != null;
         Account account = bundle.getParcelable("Account");
 
+        // Sets view objects based on their ids
         coachCardLayout = view.findViewById(R.id.coachCardLayout);
         playerCardLayout = view.findViewById(R.id.playerCardLayout);
         parentCardLayout = view.findViewById(R.id.parentCardLayout);
@@ -50,70 +53,55 @@ public class userTypeFragment extends Fragment {
         parentCard = view.findViewById(R.id.parentCard);
         createAccBtn = view.findViewById(R.id.createAccBtn);
 
-        coachCard.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                coachCard.setChecked(true);
-                type = "Coach";
-                coachCardLayout.setBackgroundResource(R.drawable.gradient_checked);
-                uncheckOtherCards(coachCard);
-            }
+        // Card listeners checking if a card has been clicked
+        coachCard.setOnClickListener(v -> {
+            coachCard.setChecked(true);
+            type = "Coach";
+            coachCardLayout.setBackgroundResource(R.drawable.gradient_checked);
+            uncheckOtherCards(coachCard);
         });
-        playerCard.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                playerCard.setChecked(true);
-                type = "Player";
-                playerCardLayout.setBackgroundResource(R.drawable.gradient_checked);
-                uncheckOtherCards(playerCard);
-            }
-        });
-        parentCard.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                parentCard.setChecked(true);
-                type = "Parent";
-                parentCardLayout.setBackgroundResource(R.drawable.gradient_checked);
-                uncheckOtherCards(parentCard);
-            }
-        });
-        createAccBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (type.isEmpty()) {
-                    Toast.makeText(getContext(), "Choose an Account Type", Toast.LENGTH_SHORT).show();
-                    return;
-                }
 
-                Document queryFilter = new Document().append("email", account.getEmail());
-                Database.accountCollection.findOne(queryFilter).getAsync(result -> {
-                    if (result.isSuccess()) {
-                        Document accountData = result.get();
-                        Document updatedDoc = new Document("_id", accountData.get("_id"))
-                                .append("userId", accountData.get("userId"))
-                                .append("email", accountData.get("email"))
-                                .append("name", accountData.get("name"))
-                                .append("type", type)
-                                .append("teamids", accountData.get("teamids"))
-                                .append("messages", account.getMessages());
-                        Log.i("Database", "Found the account.");
-                        Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> {
-                            if (result1.isSuccess()) {
-                                Log.i("Database", "Updated the account document.");
-                            } else {
-                                Log.e("Database", "Error updating the account document, " + result1.getError().toString());
-                            }
-                        });
-                    } else {
-                        Log.e("Database", "Error looking for the account, " + result.getError().toString());
-                    }
-                });
-
-                Intent i = new Intent(getActivity(), LoginActivity.class);
-                startActivity(i);
-            }
+        playerCard.setOnClickListener(v -> {
+            playerCard.setChecked(true);
+            type = "Player";
+            playerCardLayout.setBackgroundResource(R.drawable.gradient_checked);
+            uncheckOtherCards(playerCard);
         });
+        parentCard.setOnClickListener(v -> {
+            parentCard.setChecked(true);
+            type = "Parent";
+            parentCardLayout.setBackgroundResource(R.drawable.gradient_checked);
+            uncheckOtherCards(parentCard);
+        });
+
+        // Create Account button listener
+        createAccBtn.setOnClickListener(v -> createAccountListener(account));
         return view;
+    }
+
+    private void createAccountListener(Account account) {
+        if (type.isEmpty()) { // Makes sure an account type has been chosen
+            Toast.makeText(getContext(), "Choose an Account Type", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Sets type of account and gets document from account object
+        account.setType(type);
+        Document updatedDoc = Database.getDocumentFromAccount(account);
+
+        // Filters accounts based on their emails
+        Document queryFilter = new Document().append("email", account.getEmail());
+        Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> { // Updates account document in the account collection
+            if (result1.isSuccess()) {
+                Log.i("Database", "Updated the account document with the type.");
+            } else {
+                Log.e("Database", "Error updating the account document's type, " + result1.getError().toString());
+            }
+        });
+
+        // Switches Activity from this fragment to Login Activity
+        Intent i = new Intent(getActivity(), LoginActivity.class);
+        startActivity(i);
     }
 
     private void uncheckOtherCards(MaterialCardView cardview) {

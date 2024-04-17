@@ -14,6 +14,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Account;
 import com.google.android.material.button.MaterialButton;
@@ -35,7 +36,6 @@ public class UserSettingsActivity extends AppCompatActivity {
     TextInputLayout nameInput;
     TextInputEditText nameInputTxt;
     MaterialButton delAccBtn, setChangesBtn;
-    Gson gson = new Gson();
     private AlertDialog.Builder builder;
 
     private void confirmDialog() {
@@ -50,14 +50,15 @@ public class UserSettingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_usersettings);
 
+        // Set view objects by their ids
         nameInput = findViewById(R.id.nameInput);
         nameInputTxt = findViewById(R.id.nameInputTxt);
         delAccBtn = findViewById(R.id.delAccBtn);
         setChangesBtn = findViewById(R.id.saveChangesBtn);
         Account account = Database.getCurrentAcc();
+        nameInputTxt.setText(account.getFullName()); // Set text view by the account name
 
-        nameInputTxt.setText(account.getFullName());
-
+        // Listener to check if name input has changed
         nameInputTxt.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -69,7 +70,7 @@ public class UserSettingsActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (!account.getFullName().equals(nameInputTxt.getText().toString().trim())) {
+                if (!account.getFullName().equals(nameInputTxt.getText().toString().trim())) { // Ensures that account name is valid
                     setChangesBtn.setVisibility(View.VISIBLE);
                 } else {
                     setChangesBtn.setVisibility(View.GONE);
@@ -77,58 +78,42 @@ public class UserSettingsActivity extends AppCompatActivity {
             }
         });
 
-        delAccBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                confirmDialog();
-                builder.setPositiveButton("Confirm",
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                deleteUser();
-                                Toast.makeText(UserSettingsActivity.this, "Account Deleted", Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                builder.setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                    }
-                });
-                AlertDialog dialog = builder.create();
-                dialog.show();
-            }
-        });
-
-        setChangesBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Boolean error = false;
-                if (nameInputTxt.getText().toString().isEmpty() || !validName(nameInputTxt.getText().toString().trim())) {
-                    nameInputTxt.setError("Invalid Name");
-                    error = true;
-                } else {
-                    nameInputTxt.setError(null);
-                }
-
-                if (error) {
-                    return;
-                }
-
-                Database.currentAcc.setFullName(nameInputTxt.getText().toString().trim());
-                Database.updateAccount(Database.getCurrentAcc());
-                setChangesBtn.setVisibility(View.GONE);
-            }
-        });
+        // Listeners to see if delete account or set changes buttons have been pressed
+        delAccBtn.setOnClickListener(v -> deleteAccountListener());
+        setChangesBtn.setOnClickListener(v -> setChangesListener());
     }
 
-    private boolean validName(String name) {
-        String regex = "^[ a-zA-Z]+$";
-
-        Pattern pattern = Pattern.compile(regex);
-        if (name == null) {
-            return false;
+    private void setChangesListener() {
+        boolean error = false;
+        // Ensures name is valid
+        if (nameInputTxt.getText().toString().isEmpty() || !Helpers.validName(nameInputTxt.getText().toString().trim())) {
+            nameInputTxt.setError("Invalid Name");
+            error = true;
+        } else {
+            nameInputTxt.setError(null);
         }
-        return pattern.matcher(name).matches();
+
+        if (error) {
+            return;
+        }
+
+        // Sets new name and updates account
+        Database.currentAcc.setFullName(nameInputTxt.getText().toString().trim());
+        Database.updateAccount(Database.getCurrentAcc());
+        setChangesBtn.setVisibility(View.GONE);
+    }
+
+    private void deleteAccountListener() {
+        confirmDialog(); // Opens up confirm dialog
+        builder.setPositiveButton("Confirm",
+                (dialog, which) -> {
+                    deleteUser(); // Delete user
+                    Toast.makeText(UserSettingsActivity.this, "Account Deleted", Toast.LENGTH_SHORT).show();
+                });
+        builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
+        });
+        AlertDialog dialog = builder.create();
+        dialog.show();
     }
 
     private void deleteUser() {

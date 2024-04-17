@@ -1,19 +1,12 @@
 package com.example.teamsync.models;
 
-import android.os.Parcel;
-import android.os.Parcelable;
-
-import androidx.annotation.NonNull;
-
 import com.example.teamsync.Database;
 import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 
 import org.bson.types.ObjectId;
 
-import java.sql.Array;
 import java.util.ArrayList;
-import java.util.UUID;
 
 public class Team {
     private String id = new ObjectId().toString();
@@ -63,16 +56,8 @@ public class Team {
         return sport;
     }
 
-    public void setSport(String sport) {
-        this.sport = sport;
-    }
-
     public String getCoach() {
         return mainCoach;
-    }
-
-    public void setCoach(String coach) {
-        this.mainCoach = mainCoach;
     }
 
     public ArrayList<String> getParents() {

@@ -38,8 +38,6 @@
             android:hint="Email"
             app:endIconMode="clear_text"
             android:layout_marginTop="20dp"
-            app:counterEnabled="true"
-            app:counterMaxLength="6"
             app:helperText="Enter the email of your child"
             app:errorEnabled="true"
             style="@style/Widget.App.textField">

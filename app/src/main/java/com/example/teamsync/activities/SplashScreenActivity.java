@@ -11,21 +11,21 @@ import androidx.core.splashscreen.SplashScreen;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashScreenActivity extends AppCompatActivity {
-    private SplashScreen splashScreen;
-    private Handler handler = new Handler();
+    private final Handler handler = new Handler();
     private boolean keep = true;
-    private final int DELAY = 2000;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        splashScreen = SplashScreen.installSplashScreen(this);
-        splashScreen.setKeepOnScreenCondition(new SplashScreen.KeepOnScreenCondition() {
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        splashScreen.setKeepOnScreenCondition(new SplashScreen.KeepOnScreenCondition() { // Keeps splash screen on screen for a certain amount of time
             @Override
             public boolean shouldKeepOnScreen() {
                 return keep;
             }
         });
+
+        int DELAY = 2000; // Stays on for 2 seconds
         handler.postDelayed(runnable, DELAY);
     }
 
@@ -33,6 +33,7 @@ public class SplashScreenActivity extends AppCompatActivity {
         @Override
         public void run() {
             keep = false;
+            // Switches activity to Home screen
             startActivity(new Intent(SplashScreenActivity.this, HomePageActivity.class));
             finish();
         }
