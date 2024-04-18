@@ -3,7 +3,6 @@ package com.example.teamsync.activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
-import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.ImageView;
@@ -15,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Event;
+import com.example.teamsync.models.Team;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 public class EditEventActivity extends AppCompatActivity {
-
+    Team team;
     private TextInputLayout eventNameInput, addressInput;
     private AutoCompleteTextView eventsChoice;
     private TextInputEditText eventNameInputTxt, addressInputTxt, notesInputTxt;
@@ -35,6 +35,7 @@ public class EditEventActivity extends AppCompatActivity {
 
 //        Gets event object from the event fragment
         Intent intent = getIntent();
+        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
         Event event = intent.getParcelableExtra("Event");
 
 //        Resizes the window
@@ -97,26 +98,16 @@ public class EditEventActivity extends AppCompatActivity {
             addressInput.setError(null);
         }
 
-//            Checks for an error
+//           Checks for an error
         if (!error) {
-//                Edits event object and sets it
+//           Edits event object and sets it
             event.setName(eventNameInputTxt.getText().toString().trim());
             event.setType(eventsChoice.getText().toString());
             event.setPlace(addressInputTxt.getText().toString().trim());
             event.setNotes(Objects.requireNonNull(notesInputTxt.getText()).toString().trim());
-            editEvent(event);
+            Event.editEvent(team, event);
             Toast.makeText(EditEventActivity.this, "Event Edited", Toast.LENGTH_SHORT).show();
             finish();
         }
-    }
-
-    private void editEvent(Event event) {
-        ArrayList<Event> events = Database.getTeam(Database.getCurrentAcc().getActiveTeam()).getEvents();
-        for(int i = 0; i < events.size(); i++) {
-            if (events.get(i).getId().equals(event.getId())) {
-                events.set(i, event);
-            }
-        }
-        Database.getTeam(Database.getCurrentAcc().getActiveTeam()).setEvents(events, true);
     }
 }

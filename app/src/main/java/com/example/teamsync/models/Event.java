@@ -5,6 +5,8 @@ import android.os.Parcelable;
 
 import androidx.annotation.NonNull;
 
+import com.example.teamsync.Database;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.UUID;
@@ -172,6 +174,55 @@ public class Event implements Parcelable {
 
     public void setAttendance(String attendance) {
         this.attendance = attendance;
+    }
+
+    public String getAccepted() {
+        return accepted;
+    }
+
+    public void setAccepted(String accepted) {
+        this.accepted = accepted;
+    }
+
+    public String getDeclined() {
+        return declined;
+    }
+
+    public void setDeclined(String declined) {
+        this.declined = declined;
+    }
+
+    public static Event checkAttendance(ArrayList<String> players, Event event) {
+        String[] accepted = event.getAccepted().split(", ");
+        String[] declined = event.getDeclined().split(", ");
+
+        for (String id: accepted) {
+            if (!players.contains(id)) {
+                String newAccepted = String.join(", ", accepted).replaceFirst(", " + id, "");
+                event.setAccepted(newAccepted);
+            }
+        }
+
+        for (String id: declined) {
+            if (!players.contains(id)) {
+                String newDeclined = String.join(", ", declined).replaceFirst(", " + id, "");
+                event.setDeclined(newDeclined);
+            }
+        }
+
+        String[] listOfPlayers = event.getAccepted().split(", ");
+        event.setAttendance(listOfPlayers.length + " / " + players.size() + " People Confirmed");
+        return event;
+    }
+
+    public static void editEvent(Team team, Event event) {
+        ArrayList<Event> events = team.getEvents();
+        for(int i = 0; i < events.size(); i++) {
+            if (events.get(i).getId().equals(event.getId())) {
+                events.set(i, event);
+            }
+        }
+        team.setEvents(events, true);
     }
 
     @Override

@@ -60,7 +60,11 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
             holder.imgMenu.setVisibility(View.GONE);
         }
         String name = Database.getAccount(announcements.get(position).getSenderId()).getFullName();
-        holder.personTxt.setText(name);
+        if (name != null) {
+            holder.personTxt.setText(name);
+        } else {
+            holder.personTxt.setText("Unknown");
+        }
         holder.timeTxt.setText(announcements.get(position).getTime());
         holder.announcementTxt.setText(announcements.get(position).getMessage());
         if (announcements.get(holder.getAdapterPosition()).isEdited().equals("True")) {

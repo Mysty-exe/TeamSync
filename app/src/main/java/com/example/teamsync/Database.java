@@ -142,11 +142,13 @@ public class Database extends Application {
         }
 
         Account account = new Account();
-        account.setFullName(accountData.getString("name"));
-        account.setEmail(accountData.getString("email"));
-        account.setUserId(accountData.getObjectId("userId").toString());
-        account.setId(accountData.getObjectId("_id").toString());
-        account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
+        if (accountData != null) {
+            account.setFullName(accountData.getString("name"));
+            account.setEmail(accountData.getString("email"));
+            account.setUserId(accountData.getObjectId("userId").toString());
+            account.setId(accountData.getObjectId("_id").toString());
+            account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
+        }
 
         executor.shutdown();
         return account;
@@ -259,6 +261,8 @@ public class Database extends Application {
             event.add(a.getPlace());
             event.add(a.getNotes());
             event.add(a.getAttendance());
+            event.add(a.getAccepted());
+            event.add(a.getDeclined());
             events.add(event);
         }
 

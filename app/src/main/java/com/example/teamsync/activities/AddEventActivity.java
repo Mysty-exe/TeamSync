@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Event;
+import com.example.teamsync.models.Team;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -30,6 +31,7 @@ import java.util.Date;
 import java.util.Objects;
 
 public class AddEventActivity extends AppCompatActivity {
+    Team team;
     private MaterialButton setTimeBtn;
     private TextInputLayout eventNameInput, eventsDropdown, addressInput;
     private AutoCompleteTextView eventsChoice;
@@ -44,6 +46,7 @@ public class AddEventActivity extends AppCompatActivity {
 
 //        Get Date from Event Fragment
         Intent intent = getIntent();
+        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
         String date = intent.getStringExtra("Date");
 
 //        Change the size of the window
@@ -157,7 +160,7 @@ public class AddEventActivity extends AppCompatActivity {
             if (!error) {
 //                Creates event object and adds it
                 Event event = new Event(date, eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim(), notesInputTxt.getText().toString().trim(), "");
-                event.setAttendance("0/" + Database.getTeam(Database.getCurrentAcc().getActiveTeam()).getParents().size());
+                event.setAttendance("0/" + team.getParents().size());
                 addEvent(event);
                 Toast.makeText(AddEventActivity.this, "Event Added", Toast.LENGTH_SHORT).show();
                 finish();
@@ -166,8 +169,8 @@ public class AddEventActivity extends AppCompatActivity {
     }
 
     private void addEvent(Event event) {
-        ArrayList<Event> events = Database.getTeam(Database.getCurrentAcc().getActiveTeam()).getEvents();
+        ArrayList<Event> events = team.getEvents();
         events.add(event);
-        Database.getTeam(Database.getCurrentAcc().getActiveTeam()).setEvents(events, true);
+        team.setEvents(events, true);
     }
 }
