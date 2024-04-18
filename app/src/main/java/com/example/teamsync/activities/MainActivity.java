@@ -122,7 +122,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        adapter.setTeamIds(Database.getCurrentAcc().getTeamIds()); // Resets team ids incase something changed
+        adapter.setTeamIds(Database.getCurrentAcc().getTeamIds()); // Resets team ids in case something changed
         checkTeams();
     }
 

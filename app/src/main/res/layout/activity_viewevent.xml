@@ -145,7 +145,35 @@
                 android:text=""
                 android:textSize="16sp"
                 android:textColor="@color/white"
+                android:fontFamily="@font/nunito"
+                android:visibility="gone"/>
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/notes"
+            android:layout_marginTop="20dp"
+            android:layout_centerHorizontal="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/declineBtn"
+                android:layout_width="140dp"
+                android:layout_height="wrap_content"
+                android:backgroundTint="#AE2020"
+                android:text="Decline"
                 android:fontFamily="@font/nunito"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/participateBtn"
+                android:layout_width="140dp"
+                android:layout_height="wrap_content"
+                android:backgroundTint="#368733"
+                android:layout_toRightOf="@id/declineBtn"
+                android:layout_marginLeft="60dp"
+                android:text="Participate"
+                android:fontFamily="@font/nunito"/>
+
         </RelativeLayout>
 
     </RelativeLayout>

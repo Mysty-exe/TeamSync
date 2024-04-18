@@ -113,7 +113,7 @@ public class CoachesRecViewAdapter extends RecyclerView.Adapter<CoachesRecViewAd
             return false;
         });
         MenuInflater inflater = popup.getMenuInflater();
-        inflater.inflate(R.menu.actions, popup.getMenu());
+        inflater.inflate(R.menu.people_actions, popup.getMenu());
         popup.show();
     }
 }

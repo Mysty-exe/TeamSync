@@ -1,5 +1,6 @@
 package com.example.teamsync.activities;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteCursor;
@@ -46,6 +47,7 @@ import io.realm.mongodb.sync.SyncConfiguration;
 
 public class LoginActivity extends AppCompatActivity {
 
+    CircularProgressButton loginBtn;
     private TextInputEditText emailTxt, passwordTxt;
 
     @Override
@@ -55,7 +57,7 @@ public class LoginActivity extends AppCompatActivity {
 
         emailTxt = findViewById(R.id.emailLoginInputTxt);
         passwordTxt = findViewById(R.id.passwordLoginInputTxt);
-        CircularProgressButton loginBtn = findViewById(R.id.loginBtn);
+        loginBtn = findViewById(R.id.loginBtn);
 
         loginBtn.setOnClickListener(v -> loginListener());
     };
@@ -68,7 +70,14 @@ public class LoginActivity extends AppCompatActivity {
         finish();
     }
 
+    @SuppressLint("SetTextI18n")
     private void loginListener() {
+        if (emailTxt.getText().toString().isEmpty() || passwordTxt.getText().toString().isEmpty()) {
+            return;
+        }
+
+        loginBtn.startAnimation();
+
         // Credentials entered by the user
         Credentials emailPasswordCredentials = Credentials.emailPassword(emailTxt.getText().toString(), passwordTxt.getText().toString());
         AtomicReference<User> user = new AtomicReference<User>();
@@ -96,13 +105,15 @@ public class LoginActivity extends AppCompatActivity {
                             startActivity(i);
                             finish();
                         } else {
-                            Log.e("Database", "Couldn't find the account in collection to the data");
+                            Log.e("Database", "Couldn't find the account in collection");
                             Intent i = new Intent(LoginActivity.this, HomePageActivity.class);
                             startActivity(i);
                             finish();
                         }
 
                     } else {
+                        loginBtn.stopAnimation();
+                        loginBtn.setText("Login");
                         Log.e("Database", "Error looking for the account to link credentials, " + result.getError().toString());
                     }
                 });
@@ -142,18 +153,23 @@ public class LoginActivity extends AppCompatActivity {
                                             }
                                         } else {
                                             Log.e("Database", "Error looping through teams in collection, " + result1.getError().toString());
+                                            loginBtn.stopAnimation();
+                                            loginBtn.setText("Login");
                                         }
                                     });
-
                                 }
                             });
                         } else {
                             Log.e("Database", "Error logging in to account,  "+ it.getError().toString());
+                            loginBtn.stopAnimation();
+                            loginBtn.setText("Login");
                         }
                     });
                 } else {
                     emailTxt.setError("Wrong Email or Password");
                     passwordTxt.setError("Wrong Email or Password");
+                    loginBtn.stopAnimation();
+                    loginBtn.setText("Login");
                 }
             }
         });

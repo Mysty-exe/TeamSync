@@ -1,7 +1,5 @@
 package com.example.teamsync.models;
 
-import static java.lang.System.out;
-
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -13,15 +11,18 @@ import java.util.UUID;
 
 public class Event implements Parcelable {
     private String id = UUID.randomUUID().toString();
-    private String date, name, type, time, place, notes;
+    private String date, name, type, time, place, notes, attendance, accepted, declined;
 
-    public Event(String date, String name, String type, String time, String place, String notes) {
+    public Event(String date, String name, String type, String time, String place, String notes, String attendance) {
         this.date = date;
         this.name = name;
         this.type = type;
         this.time = time;
         this.place = place;
         this.notes = notes;
+        this.attendance = attendance;
+        this.accepted = "";
+        this.declined = "";
     }
 
     protected Event(Parcel in) {
@@ -32,6 +33,9 @@ public class Event implements Parcelable {
         time = in.readString();
         place = in.readString();
         notes = in.readString();
+        attendance = in.readString();
+        accepted = in.readString();
+        declined = in.readString();
     }
 
     public static final Creator<Event> CREATOR = new Creator<Event>() {
@@ -162,6 +166,14 @@ public class Event implements Parcelable {
         this.notes = notes;
     }
 
+    public String getAttendance() {
+        return attendance;
+    }
+
+    public void setAttendance(String attendance) {
+        this.attendance = attendance;
+    }
+
     @Override
     public int describeContents() {
         return 0;
@@ -176,5 +188,8 @@ public class Event implements Parcelable {
         dest.writeString(time);
         dest.writeString(place);
         dest.writeString(notes);
+        dest.writeString(attendance);
+        dest.writeString(accepted);
+        dest.writeString(declined);
     }
 }

@@ -21,6 +21,7 @@ import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Team;
 import com.example.teamsync.activities.TeamActivity;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -70,6 +71,7 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         holder.itemView.setOnClickListener(v -> {
+            holder.loadingWheel.setVisibility(View.VISIBLE);
             Database.getCurrentAcc().setActiveTeam(teams.get(position));
             Intent intent = new Intent(context, TeamActivity.class);
             intent.putExtra("Team", teams.get(position));
@@ -80,6 +82,7 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
         holder.txtTeam.setText(team.getName());
         holder.txtCoach.setText(Database.getAccount(team.getCoach()).getFullName());
         holder.imgSport.setImageResource(team.getImage());
+        holder.loadingWheel.setVisibility(View.GONE);
 
         int menuId;
         if (Database.getCurrentAcc().getType().equals("Coach") && Database.currentAcc.getUserId().equals(team.getCoach())) {
@@ -89,53 +92,7 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
         }
 
         holder.imgMenu.setOnClickListener(v -> {
-            PopupMenu popup = new PopupMenu(context, v);
-            popup.setOnMenuItemClickListener(item -> {
-                if (item.getItemId() == menuId) {
-                    confirmDialog(Database.currentAcc.getUserId().equals(team.getCoach()));
-                    builder.setPositiveButton("Confirm",
-                            (dialog, which) -> {
-                                if (Database.currentAcc.getType().equals("Coach") && Database.currentAcc.getUserId().equals(team.getCoach())) {
-                                    Log.i("Database", "Id: " + teams.get(holder.getAdapterPosition()));
-                                    Document queryFilter = new Document("_id", new ObjectId(teams.get(holder.getAdapterPosition())));
-                                    Database.teamCollection.deleteOne(queryFilter).getAsync(result -> {
-                                        if (result.isSuccess()) {
-                                            Log.i("Database", "Successfully deleted the team.");
-                                        } else {
-                                            Log.e("Database", "Error deleting the team, " + result.getError().toString());
-                                        }
-                                    });
-
-                                    teams.remove(holder.getAdapterPosition());
-                                    setTeamIds(teams);
-                                    Database.getCurrentAcc().setTeamIds(teams);
-                                } else {
-                                    ArrayList<String> teamPlayers = team.getPlayers();
-                                    List<String> teams = Database.currentAcc.getTeamIds();
-                                    teamPlayers.remove(Database.currentAcc.getUserId());
-                                    teams.remove(team.getId());
-                                    team.setPlayers(teamPlayers);
-                                    Database.currentAcc.setTeamIds(teams);
-
-                                    Database.updateAccount(Database.currentAcc);
-                                    Database.updateTeam(team);
-                                }
-                            });
-                    builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
-                    });
-                    AlertDialog dialog = builder.create();
-                    dialog.show();
-                }
-                return false;
-            });
-            MenuInflater inflater = popup.getMenuInflater();
-
-            if (Database.getCurrentAcc().getType().equals("Coach") && Database.currentAcc.getUserId().equals(team.getCoach())) {
-                inflater.inflate(R.menu.team_actions_coach, popup.getMenu());
-            } else {
-                inflater.inflate(R.menu.team_actions_rest, popup.getMenu());
-            }
-            popup.show();
+            optionsListener(holder, v, team, menuId);
         });
     }
 
@@ -145,6 +102,7 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
+        private final CircularProgressIndicator loadingWheel;
         private final TextView txtTeam, txtCoach;
         private final ImageView imgSport, imgMenu;
 
@@ -155,6 +113,57 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
             txtCoach = itemView.findViewById(R.id.coachTxt);
             imgSport = itemView.findViewById(R.id.sportImg);
             imgMenu = itemView.findViewById(R.id.imgMenu);
+            loadingWheel = itemView.findViewById(R.id.loadingWheel);
         }
+    }
+
+    private void optionsListener(ViewHolder holder, View v, Team team, int menuId) {
+        PopupMenu popup = new PopupMenu(context, v);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == menuId) {
+                confirmDialog(Database.currentAcc.getUserId().equals(team.getCoach()));
+                builder.setPositiveButton("Confirm",
+                        (dialog, which) -> {
+                            if (Database.currentAcc.getType().equals("Coach") && Database.currentAcc.getUserId().equals(team.getCoach())) {
+                                Log.i("Database", "Id: " + teams.get(holder.getAdapterPosition()));
+                                Document queryFilter = new Document("_id", new ObjectId(teams.get(holder.getAdapterPosition())));
+                                Database.teamCollection.deleteOne(queryFilter).getAsync(result -> {
+                                    if (result.isSuccess()) {
+                                        Log.i("Database", "Successfully deleted the team.");
+                                    } else {
+                                        Log.e("Database", "Error deleting the team, " + result.getError().toString());
+                                    }
+                                });
+
+                                teams.remove(holder.getAdapterPosition());
+                                setTeamIds(teams);
+                                Database.getCurrentAcc().setTeamIds(teams);
+                            } else {
+                                ArrayList<String> teamPlayers = team.getPlayers();
+                                List<String> teams = Database.currentAcc.getTeamIds();
+                                teamPlayers.remove(Database.currentAcc.getUserId());
+                                teams.remove(team.getId());
+                                team.setPlayers(teamPlayers);
+                                Database.currentAcc.setTeamIds(teams);
+
+                                Database.updateAccount(Database.currentAcc);
+                                Database.updateTeam(team);
+                            }
+                        });
+                builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
+                });
+                AlertDialog dialog = builder.create();
+                dialog.show();
+            }
+            return false;
+        });
+        MenuInflater inflater = popup.getMenuInflater();
+
+        if (Database.getCurrentAcc().getType().equals("Coach") && Database.currentAcc.getUserId().equals(team.getCoach())) {
+            inflater.inflate(R.menu.team_actions_coach, popup.getMenu());
+        } else {
+            inflater.inflate(R.menu.team_actions_rest, popup.getMenu());
+        }
+        popup.show();
     }
 }

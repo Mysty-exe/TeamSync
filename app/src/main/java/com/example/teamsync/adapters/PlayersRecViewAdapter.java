@@ -107,7 +107,7 @@ public class PlayersRecViewAdapter extends RecyclerView.Adapter<PlayersRecViewAd
             return false;
         });
         MenuInflater inflater = popup.getMenuInflater();
-        inflater.inflate(R.menu.actions, popup.getMenu());
+        inflater.inflate(R.menu.people_actions, popup.getMenu());
         popup.show();
     }
 }

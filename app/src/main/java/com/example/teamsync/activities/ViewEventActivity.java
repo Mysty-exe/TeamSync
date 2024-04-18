@@ -13,11 +13,14 @@ import androidx.annotation.Nullable;
 
 import com.example.teamsync.R;
 import com.example.teamsync.models.Event;
+import com.google.android.material.button.MaterialButton;
 
 public class ViewEventActivity extends Activity {
+    Event event;
     RelativeLayout notes;
     ImageView exitBtn;
     TextView eventTxt, typeTxt, timeTxt, attendanceTxt, addressTxt, notesTxt;
+    MaterialButton participateBtn, declineBtn;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -26,7 +29,7 @@ public class ViewEventActivity extends Activity {
 
         // Gets event from Event Activity
         Intent intent = getIntent();
-        Event event = intent.getParcelableExtra("Event");
+        event = intent.getParcelableExtra("Event");
 
         // Resize the window
         DisplayMetrics dm = new DisplayMetrics();
@@ -44,6 +47,8 @@ public class ViewEventActivity extends Activity {
         addressTxt = findViewById(R.id.placeTxt);
         notes = findViewById(R.id.notes);
         notesTxt = findViewById(R.id.notesTxt);
+        participateBtn = findViewById(R.id.participateBtn);
+        declineBtn = findViewById(R.id.declineBtn);
 
         // Sets texts for the text views
         eventTxt.setText(event.getName());
@@ -52,6 +57,27 @@ public class ViewEventActivity extends Activity {
         addressTxt.setText(event.getPlace());
         notesTxt.setText(event.getNotes());
 
+        if (event.getNotes().isEmpty()) {
+            notesTxt.setVisibility(View.GONE);
+        } else {
+            notesTxt.setVisibility(View.VISIBLE);
+        }
+
         exitBtn.setOnClickListener(v -> finish());
+        participateBtn.setOnClickListener(v -> {
+
+        });
+        declineBtn.setOnClickListener(v -> {
+
+        });
+    }
+
+    private void participateListener() {
+        String attendance = event.getAttendance();
+        String[] fullAttendance = attendance.split("/");
+    }
+
+    private void declineListener() {
+
     }
 }

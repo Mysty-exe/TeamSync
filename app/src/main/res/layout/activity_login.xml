@@ -8,6 +8,7 @@
     style="@style/themeFragment">
 
     <RelativeLayout
+        android:id="@+id/loginLayout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true">
@@ -68,19 +69,21 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.github.leandroborgesferreira.loadingbutton.customViews.CircularProgressButton
-            android:id="@+id/loginBtn"
-            android:layout_marginTop="10dp"
-            android:layout_marginLeft="200dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/passwordLoginInput"
-            android:layout_centerHorizontal="true"
-            app:spinning_bar_color="@color/maroon"
-            android:textColor="@color/white"
-            android:fontFamily="@font/nunito"
-            android:text="Login"
-            android:elevation="0dp"/>
-
     </RelativeLayout>
+
+    <com.github.leandroborgesferreira.loadingbutton.customViews.CircularProgressButton
+        android:id="@+id/loginBtn"
+        android:layout_marginTop="30dp"
+        android:layout_marginLeft="200dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/loginLayout"
+        android:layout_centerHorizontal="true"
+        android:backgroundTint="@color/maroon"
+        app:spinning_bar_color="@color/gold"
+        android:textColor="@color/white"
+        android:fontFamily="@font/nunito"
+        android:text="Login"
+        android:elevation="0dp"/>
+
 </RelativeLayout>

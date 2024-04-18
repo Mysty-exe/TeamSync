@@ -156,7 +156,8 @@ public class AddEventActivity extends AppCompatActivity {
 //            Checks if you made an error with either the name, type, time, or address
             if (!error) {
 //                Creates event object and adds it
-                Event event = new Event(date, eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim(), notesInputTxt.getText().toString().trim());
+                Event event = new Event(date, eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim(), notesInputTxt.getText().toString().trim(), "");
+                event.setAttendance("0/" + Database.getTeam(Database.getCurrentAcc().getActiveTeam()).getParents().size());
                 addEvent(event);
                 Toast.makeText(AddEventActivity.this, "Event Added", Toast.LENGTH_SHORT).show();
                 finish();

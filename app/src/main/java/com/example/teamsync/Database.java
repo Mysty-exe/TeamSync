@@ -189,7 +189,7 @@ public class Database extends Application {
         ArrayList<Event> teamEvents = new ArrayList<>();
         ArrayList<ArrayList> dataEvents = teamData.get("events", new ArrayList<>());
         for (ArrayList e: dataEvents) {
-            teamEvents.add(new Event(e.get(0).toString(), e.get(1).toString(), e.get(2).toString(), e.get(3).toString(), e.get(4).toString(), e.get(5).toString()));
+            teamEvents.add(new Event(e.get(0).toString(), e.get(1).toString(), e.get(2).toString(), e.get(3).toString(), e.get(4).toString(), e.get(5).toString(), e.get(6).toString()));
         }
         team.setEvents(teamEvents, false);
 
@@ -258,6 +258,7 @@ public class Database extends Application {
             event.add(a.getTime());
             event.add(a.getPlace());
             event.add(a.getNotes());
+            event.add(a.getAttendance());
             events.add(event);
         }
 
