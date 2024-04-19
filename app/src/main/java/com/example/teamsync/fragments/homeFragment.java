@@ -3,6 +3,7 @@ package com.example.teamsync.fragments;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +14,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -21,6 +23,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
+import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.adapters.AnnouncementsRecViewAdapter;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Announcement;
@@ -130,7 +133,7 @@ public class homeFragment extends Fragment {
 
             // Updates team announcements
             team.setAnnouncements(announcements, true);
-            Database.updateAnnouncementsOnDatabase(team);
+            Database.updateEventsAndAnnouncements(team);
         });
         handler.post(runnable);
 
@@ -149,9 +152,15 @@ public class homeFragment extends Fragment {
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {
-               team = Database.getTeam(team.getId());
-               Database.replaceTeam(team);
-               swipeRefresh.setRefreshing(false);
+            team = Database.getTeamFromDatabase(team.getId());
+            if (team != null) {
+                Database.replaceTeam(team);
+                swipeRefresh.setRefreshing(false);
+            } else {
+                Toast.makeText(getContext(), "Couldn't find any announcements for this team", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(getActivity(), MainActivity.class);
+                startActivity(intent);
+            }
         });
     }
 

@@ -84,6 +84,10 @@ public class Team {
         this.gender = gender;
     }
 
+    public void setMainCoach(String mainCoach) {
+        this.mainCoach = mainCoach;
+    }
+
     public int getImage() {
         switch (this.sport) {
             case "Running":
@@ -114,7 +118,7 @@ public class Team {
     public void setAnnouncements(ArrayList<Announcement> announcements, Boolean update) {
         this.announcements = announcements;
         if (update) {
-            Database.updateAnnouncementsOnDatabase(this);
+            Database.updateEventsAndAnnouncements(this);
         }
     }
 
@@ -125,7 +129,7 @@ public class Team {
     public void setEvents(ArrayList<Event> events, Boolean update) {
         this.events = events;
         if (update) {
-            Database.updateEventsOnDatabase(this);
+            Database.updateEventsAndAnnouncements(this);
         }
     }
 

@@ -84,7 +84,8 @@ public class JoinTeamActivity extends AppCompatActivity {
                         // Sets team object and adds it to the list of teams in Database class
                         ArrayList<String> players = teamDoc.get("players", new ArrayList<>());
                         players.add(Database.getCurrentAcc().getUserId());
-                        Team team = new Team(teamDoc.getString("name"), teamDoc.getString("name"), teamDoc.getString("userId"), teamDoc.getString("age"), teamDoc.getString("gendder"));
+                        Team team = new Team(teamDoc.getString("name"), teamDoc.getString("sport"), teamDoc.getString("coach"), teamDoc.getString("age"), teamDoc.getString("gender"));
+                        team.setId(teamDoc.getObjectId("_id").toString());
                         team.setPostAnnouncements(teamDoc.getBoolean("post"));
                         team.setCoaches(teamDoc.get("coaches", new ArrayList<>()));
                         team.setPlayers(players);

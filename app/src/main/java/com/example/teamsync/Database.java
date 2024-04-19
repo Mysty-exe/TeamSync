@@ -124,6 +124,7 @@ public class Database extends Application {
     }
 
     public static Account getAccount(String id) {
+        Log.d("Database", "Id: " + id);
         Document queryFilter = new Document("userId", new ObjectId(id));
 
         class MyCallable implements Callable<Document> {
@@ -265,8 +266,8 @@ public class Database extends Application {
     }
 
     public static Document getDocumentFromAccount(Account account) {
-        return new Document("_id", account.getId())
-                .append("userId", account.getUserId())
+        return new Document("_id", new ObjectId(account.getId()))
+                .append("userId", new ObjectId(account.getUserId()))
                 .append("email", account.getEmail())
                 .append("name", account.getFullName())
                 .append("type", account.getType())
@@ -316,7 +317,18 @@ public class Database extends Application {
         });
     }
 
-    public static void updateEventsOnDatabase(Team team) {
+    public static void updateEventsAndAnnouncements(Team team) {
+        ArrayList<ArrayList> announcements = new ArrayList<>();
+        for (Announcement a: team.getAnnouncements()) {
+            ArrayList<String> announcement = new ArrayList<>();
+            announcement.add(a.getSenderId());
+            announcement.add(a.getTime());
+            announcement.add(a.getMessage());
+            announcement.add(a.getTeam());
+            announcement.add(a.isEdited());
+            announcements.add(announcement);
+        }
+
         ArrayList<ArrayList> events = new ArrayList<>();
         for (Event a: team.getEvents()) {
             ArrayList<String> event = new ArrayList<>();
@@ -344,50 +356,14 @@ public class Database extends Application {
                 .append("coaches", team.getCoaches())
                 .append("players", team.getPlayers())
                 .append("parents", team.getParents())
-                .append("announcements", team.getAnnouncements())
+                .append("announcements", announcements)
                 .append("events", events);
 
         teamCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
             if (result.isSuccess()) {
-                Log.i("Database", "Successfully updated event in database.");
+                Log.i("Database", "Successfully updated events and announcements in database.");
             } else {
-                Log.e("Database", "Error updated event in database, " + result.getError().toString());
-            }
-        });
-    }
-
-    public static void updateAnnouncementsOnDatabase(Team team) {
-        ArrayList<ArrayList> announcements = new ArrayList<>();
-        for (Announcement a: team.getAnnouncements()) {
-            ArrayList<String> announcement = new ArrayList<>();
-            announcement.add(a.getSenderId());
-            announcement.add(a.getTime());
-            announcement.add(a.getMessage());
-            announcement.add(a.getTeam());
-            announcement.add(a.isEdited());
-            announcements.add(announcement);
-        }
-
-        Document queryFilter = new Document("_id", new ObjectId(team.getId()));
-        Document updatedDoc = new Document("_id", new ObjectId(team.getId()))
-                .append("joincode", team.getJoinCode())
-                .append("name", team.getName())
-                .append("sport", team.getSport())
-                .append("coach", team.getCoach())
-                .append("age", team.getAge())
-                .append("gender", team.getGender())
-                .append("post", team.isPostAnnouncements())
-                .append("coaches", team.getCoaches())
-                .append("players", team.getPlayers())
-                .append("parents", team.getParents())
-                .append("announcements", announcements)
-                .append("events", team.getEvents());
-
-        teamCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
-            if (result.isSuccess()) {
-                Log.i("Database", "Successfully updated announecment in database.");
-            } else {
-                Log.e("Database", "Error updated announcement in database, " + result.getError().toString());
+                Log.e("Database", "Error updating events and announcements in database, " + result.getError().toString());
             }
         });
     }
