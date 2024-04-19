@@ -3,7 +3,6 @@ package com.example.teamsync.models;
 import java.util.UUID;
 
 public class Announcement {
-    private String id = UUID.randomUUID().toString();
     private final String senderId;
     private final String time;
     private String message;
@@ -16,14 +15,6 @@ public class Announcement {
         this.message = message;
         this.team = team;
         this.edited = edited;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
     }
 
     public String getSenderId() {

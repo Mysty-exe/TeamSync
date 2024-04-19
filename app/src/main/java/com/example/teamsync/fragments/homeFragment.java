@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +17,7 @@ import android.widget.TextView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
@@ -36,6 +38,7 @@ public class homeFragment extends Fragment {
     private RelativeLayout notFound;
     private TextInputLayout announcementInput;
     private TextInputEditText announcementTxt;
+    private SwipeRefreshLayout swipeRefresh;
     private AnnouncementsRecViewAdapter adapter;
     public AnnouncementsRecViewAdapter getAdapter() {
         return adapter;
@@ -61,6 +64,7 @@ public class homeFragment extends Fragment {
         announcementInput = view.findViewById(R.id.announcementInput);
         announcementTxt = view.findViewById(R.id.announcementInputTxt);
         announcementBtns = view.findViewById(R.id.announcementBtns);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
         notFound = view.findViewById(R.id.notFoundGroup);
 
         teamName.setText(team.getName());
@@ -112,7 +116,7 @@ public class homeFragment extends Fragment {
             @SuppressLint("DefaultLocale") String time = String.format("%02d:%02d %s", (currentTime.getHours() == 12 || currentTime.getHours() == 0) ? 12 : currentTime.getHours() % 12, currentTime.getMinutes(), isPM ? "PM" : "AM");
 
             // Sets announcement object and updates adapter
-            Announcement announcement1 = new Announcement(Database.getCurrentAcc().getFullName(), time, announcementTxt.getText().toString(), team.getId(), "False");
+            Announcement announcement1 = new Announcement(Database.getCurrentAcc().getUserId(), time, announcementTxt.getText().toString(), team.getId(), "False");
             ArrayList<Announcement> announcements = team.getAnnouncements();;
             announcements.add(0, announcement1);
             adapter.setAnnouncements(announcements);
@@ -130,6 +134,8 @@ public class homeFragment extends Fragment {
         });
         handler.post(runnable);
 
+        swipeRefresh.setOnRefreshListener(this::refreshListener);
+
         return view;
     }
 
@@ -141,7 +147,15 @@ public class homeFragment extends Fragment {
         }
     };
 
-    public void checkAnnouncements() {
+    private void refreshListener() {
+        new Handler(Looper.getMainLooper()).post(() -> {
+               team = Database.getTeam(team.getId());
+               Database.replaceTeam(team);
+               swipeRefresh.setRefreshing(false);
+        });
+    }
+
+    private void checkAnnouncements() {
         RelativeLayout notFoundGroup = view.findViewById(R.id.notFoundGroup);
         Account account = Database.getCurrentAcc();
         if (account != null) {

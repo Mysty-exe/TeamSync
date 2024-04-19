@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
+import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Team;
 
 import org.bson.Document;
@@ -98,6 +99,10 @@ public class PlayersRecViewAdapter extends RecyclerView.Adapter<PlayersRecViewAd
                             playerIds.remove(players.get(holder.getAdapterPosition()));
                             team.setPlayers(playerIds);
                             Database.updateTeam(team);
+
+                            Account account = Database.getAccount(players.get(holder.getAdapterPosition()));
+                            account.removeTeamId(team.getId());
+                            Database.updateAccount(account);
                         });
                 builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
                 });

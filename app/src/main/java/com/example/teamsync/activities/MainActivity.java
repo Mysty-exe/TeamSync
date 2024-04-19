@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -17,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
@@ -31,11 +33,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import io.realm.mongodb.RealmResultTask;
+import io.realm.mongodb.mongo.iterable.MongoCursor;
+
 public class MainActivity extends AppCompatActivity {
 
     private final TeamsRecViewAdapter adapter = new TeamsRecViewAdapter(this);
     private final Handler handler = new Handler();
     private AlertDialog.Builder builder;
+    SwipeRefreshLayout swipeRefreshLayout;
 
     private void confirmParentDialog(String email) {
 //        Dialog popup that asks if an email is your parents
@@ -71,10 +77,13 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        Database.updateTeams(Database.getCurrentAcc());
+
 //        Sets object views by their ids
         RecyclerView teamsRecView = findViewById(R.id.teamsRecView);
         FloatingActionButton addFab = findViewById(R.id.addFab);
         FloatingActionButton profileFab = findViewById(R.id.profileFab);
+        swipeRefreshLayout = findViewById(R.id.swipeRefresh);
 
 //        Sets adapter for the teams
         adapter.setTeamIds(Database.getCurrentAcc().getTeamIds());
@@ -101,6 +110,7 @@ public class MainActivity extends AppCompatActivity {
 
 //        Listener to see if the profile button has been pressed
         profileFab.setOnClickListener(this::profileListener);
+        swipeRefreshLayout.setOnRefreshListener(this::refreshListener);
     }
 
 //    Allows for team cards to be dragged around
@@ -222,6 +232,33 @@ public class MainActivity extends AppCompatActivity {
         inflater.inflate(R.menu.profile, popup.getMenu());
         popup.show();
     };
+
+    private void refreshListener() {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            Account account = Database.getAccount(Database.getCurrentAcc().getUserId());
+            ArrayList<Team> teams = new ArrayList<>();
+
+            RealmResultTask<MongoCursor<Document>> iterator = Database.teamCollection.find(new Document()).iterator();
+            iterator.getAsync(result1 -> {
+                if (result1.isSuccess()) {
+                    MongoCursor<Document> results = result1.get(); // Next team document
+                    while (results.hasNext()) {
+                        Document teamData = results.next();
+                        if (account.getTeamIds().contains(teamData.getObjectId("_id").toString())) {
+                            Team team = Database.setTeamFromDatabase(teamData);
+                            teams.add(team); // Adds team to the team list
+                            Database.setTeams(teams);
+                        }
+                    }
+
+                    Database.setCurrentAcc(account);
+                    swipeRefreshLayout.setRefreshing(false);
+                } else {
+                    Log.e("Database", "Error trying to loop through teams collection, " + result1.getError().toString());
+                }
+            });
+        });
+    }
 
     private void checkTeams () {
         // Sets the "not found" group visible or not based on if there are any teams the account is in

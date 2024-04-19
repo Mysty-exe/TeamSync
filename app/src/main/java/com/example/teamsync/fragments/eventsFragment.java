@@ -7,8 +7,10 @@ import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import android.os.Handler;
+import android.os.Looper;
 import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +23,7 @@ import android.widget.Toast;
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.AddEventActivity;
+import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.adapters.EventsRecViewAdapter;
 import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
@@ -34,6 +37,7 @@ public class eventsFragment extends Fragment {
     private EventsRecViewAdapter adapter;
     private RelativeLayout notFoundGroup;
     private TextView dateTxt, numEventsTxt;
+    private SwipeRefreshLayout refreshLayout;
     private final Handler handler = new Handler();
     private Team team;
     String currentCalDate;
@@ -58,6 +62,7 @@ public class eventsFragment extends Fragment {
         numEventsTxt = view.findViewById(R.id.numEventsTxt);
         notFoundGroup = view.findViewById(R.id.notFoundGroup);
         FloatingActionButton addEventFab = view.findViewById(R.id.addEventFab);
+        refreshLayout = view.findViewById(R.id.swipeRefresh);
 
         // Sets Event adapter
         adapter = new EventsRecViewAdapter(getContext());
@@ -80,6 +85,8 @@ public class eventsFragment extends Fragment {
         // Listener to see if add event button was pressed
         addEventFab.setOnClickListener(v -> addEventListener(calTd, calDate));
         handler.post(runnable);
+
+        refreshLayout.setOnRefreshListener(this::refreshListener);
 
         return view;
     }
@@ -155,5 +162,19 @@ public class eventsFragment extends Fragment {
                 notFoundGroup.setVisibility(View.GONE);
             }
         }
+    }
+
+    private void refreshListener() {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            team = Database.getTeamFromDatabase(team.getId());
+            if (team != null) {
+                Database.replaceTeam(team);
+                refreshLayout.setRefreshing(false);
+            } else {
+                Toast.makeText(getContext(), "Couldn't find any events for this team", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(getActivity(), MainActivity.class);
+                startActivity(intent);
+            }
+        });
     }
 }

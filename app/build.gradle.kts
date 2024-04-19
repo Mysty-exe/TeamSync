@@ -41,6 +41,7 @@ realm() {
 }
 
 dependencies {
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("com.github.leandroborgesferreira:loading-button-android:2.3.0")
     implementation("com.github.skydoves:expandablelayout:1.0.7")
     implementation("com.google.code.gson:gson:2.10")

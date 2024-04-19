@@ -19,16 +19,23 @@
         android:textStyle="bold"
         android:fontFamily="@font/nunito"/>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/teamsRecView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/teamsTxt"
         android:layout_above="@id/addFab"
-        android:layout_marginBottom="10dp"
-        android:layout_below="@+id/teamsTxt"
         android:layout_marginTop="20dp"
-        android:background="@android:color/transparent"
-        android:backgroundTint="@android:color/transparent"/>
+        android:layout_marginBottom="10dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/teamsRecView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:backgroundTint="@android:color/transparent"/>
+
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/profileFab"
@@ -37,6 +44,7 @@
         android:contentDescription="@string/profile"
         android:backgroundTint="@color/maroon"
         android:tint="@color/maroon"
+        app:borderWidth="0dp"
         app:fabSize="mini"
         android:layout_alignParentEnd="true"
         app:elevation="0dp"

@@ -1,20 +1,26 @@
 package com.example.teamsync.fragments;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RelativeLayout;
+import android.widget.Toast;
 
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.HomePageActivity;
+import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.adapters.CoachesRecViewAdapter;
 import com.example.teamsync.adapters.ParentsRecViewAdapter;
 import com.example.teamsync.adapters.PlayersRecViewAdapter;
@@ -22,11 +28,13 @@ import com.example.teamsync.models.Team;
 
 public class teamFragment extends Fragment {
 
+    private Team team;
+    SwipeRefreshLayout swipeRefresh;
+
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Gets team from Database list
         View view = inflater.inflate(R.layout.fragment_team, container, false);
-        Team team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Gets team from Database list
         assert team != null;
 
         // Sets layout and recycler view objects based on their id
@@ -36,6 +44,7 @@ public class teamFragment extends Fragment {
         RecyclerView coachesRecView = view.findViewById(R.id.coachesRecView);
         RecyclerView playersRecView = view.findViewById(R.id.playersRecView);
         RecyclerView parentsRecView = view.findViewById(R.id.parentsRecView);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
 
         // Sets coaches adapter
         CoachesRecViewAdapter coachesAdapter = new CoachesRecViewAdapter(getContext());
@@ -64,6 +73,22 @@ public class teamFragment extends Fragment {
             parentsGroup.setVisibility(View.GONE);
         }
 
+        swipeRefresh.setOnRefreshListener(this::refreshListener);
+
         return view;
+    }
+
+    private void refreshListener() {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            team = Database.getTeamFromDatabase(team.getId());
+            if (team != null) {
+                Database.replaceTeam(team);
+                swipeRefresh.setRefreshing(false);
+            } else {
+                Toast.makeText(getContext(), "Couldn't find this team", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(getActivity(), MainActivity.class);
+                startActivity(intent);
+            }
+        });
     }
 }

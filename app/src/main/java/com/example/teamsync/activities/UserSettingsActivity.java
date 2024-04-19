@@ -121,16 +121,17 @@ public class UserSettingsActivity extends AppCompatActivity {
         ArrayList<String> args = new ArrayList<>();
         functionsManager.callFunctionAsync("deleteUser", args, String.class, result -> {
             if (result.isSuccess()) {
-                Document queryFilter = new Document("email", Database.currentAcc.getEmail());
-                Database.accountCollection.deleteOne(queryFilter).getAsync(result1 -> {
-                    if (result1.isSuccess()) {
-                        Log.i("Database", "User Deleted");
-                        Database.anonymousLogin();
-                        Database.clearCurrentAcc();
-                        startActivity(new Intent(UserSettingsActivity.this, HomePageActivity.class));
-                        finish();
-                    }
-                });
+                Log.d("Database", "User Deleted Fasho");
+//                Document queryFilter = new Document("email", Database.currentAcc.getEmail());
+//                Database.accountCollection.deleteOne(queryFilter).getAsync(result1 -> {
+//                    if (result1.isSuccess()) {
+//                        Log.i("Database", "User Deleted");
+//                        Database.anonymousLogin();
+//                        Database.clearCurrentAcc();
+//                        startActivity(new Intent(UserSettingsActivity.this, HomePageActivity.class));
+//                        finish();
+//                    }
+//                });
             } else {
                 Log.e("Database", "Error deleting user, " + result.getError().toString());
             }

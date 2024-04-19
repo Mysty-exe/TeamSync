@@ -16,99 +16,113 @@
         android:textColor="@color/maroon"
         android:fontFamily="@font/nunito"/>
 
-    <RelativeLayout
-        android:id="@+id/coaches"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_below="@id/teamTxt">
 
-        <TextView
-            android:id="@+id/coachesTxt"
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Coaches"
-            android:textColor="@color/gold"
-            android:textSize="22dp" />
+            android:layout_height="match_parent">
 
-        <View
-            android:id="@+id/coachLine"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_below="@id/coachesTxt"
-            android:background="@android:color/darker_gray"
-            android:backgroundTint="@color/gold"/>
+            <RelativeLayout
+                android:id="@+id/coaches"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/coachesRecView"
-            android:layout_marginTop="5dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/coachLine"/>
+                <TextView
+                    android:id="@+id/coachesTxt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Coaches"
+                    android:textColor="@color/gold"
+                    android:textSize="22dp" />
 
-    </RelativeLayout>
+                <View
+                    android:id="@+id/coachLine"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_below="@id/coachesTxt"
+                    android:background="@android:color/darker_gray"
+                    android:backgroundTint="@color/gold"/>
 
-    <RelativeLayout
-        android:id="@+id/players"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/coaches"
-        android:layout_marginTop="10dp">
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/coachesRecView"
+                    android:layout_marginTop="5dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/coachLine"/>
 
-        <TextView
-            android:id="@+id/playersTxt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Players"
-            android:textColor="@color/gold"
-            android:textSize="22dp" />
+            </RelativeLayout>
 
-        <View
-            android:id="@+id/playerLine"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_below="@id/playersTxt"
-            android:background="@android:color/darker_gray"
-            android:backgroundTint="@color/gold"/>
+            <RelativeLayout
+                android:id="@+id/players"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/coaches"
+                android:layout_marginTop="10dp">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/playersRecView"
-            android:layout_marginTop="5dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/playerLine"/>
+                <TextView
+                    android:id="@+id/playersTxt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Players"
+                    android:textColor="@color/gold"
+                    android:textSize="22dp" />
 
-    </RelativeLayout>
+                <View
+                    android:id="@+id/playerLine"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_below="@id/playersTxt"
+                    android:background="@android:color/darker_gray"
+                    android:backgroundTint="@color/gold"/>
 
-    <RelativeLayout
-        android:id="@+id/parents"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/players"
-        android:layout_marginTop="10dp">
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/playersRecView"
+                    android:layout_marginTop="5dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/playerLine"/>
 
-        <TextView
-            android:id="@+id/parentsTxt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Coaches"
-            android:textColor="@color/gold"
-            android:textSize="22dp" />
+            </RelativeLayout>
 
-        <View
-            android:id="@+id/parentsLine"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_below="@id/parentsTxt"
-            android:background="@android:color/darker_gray"
-            android:backgroundTint="@color/gold"/>
+            <RelativeLayout
+                android:id="@+id/parents"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/players"
+                android:layout_marginTop="10dp">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/parentsRecView"
-            android:layout_marginTop="5dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/parentsLine"/>
+                <TextView
+                    android:id="@+id/parentsTxt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Parents"
+                    android:textColor="@color/gold"
+                    android:textSize="22dp" />
 
-    </RelativeLayout>
+                <View
+                    android:id="@+id/parentsLine"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_below="@id/parentsTxt"
+                    android:background="@android:color/darker_gray"
+                    android:backgroundTint="@color/gold"/>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/parentsRecView"
+                    android:layout_marginTop="5dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/parentsLine"/>
+
+            </RelativeLayout>
+
+        </RelativeLayout>
+
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
 
 </RelativeLayout>

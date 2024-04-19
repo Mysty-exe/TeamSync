@@ -3,8 +3,11 @@ package com.example.teamsync;
 import static java.lang.String.valueOf;
 
 import android.app.Application;
+import android.content.Intent;
 import android.util.Log;
 
+import com.example.teamsync.activities.HomePageActivity;
+import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Announcement;
 import com.example.teamsync.models.Event;
@@ -27,10 +30,12 @@ import io.realm.Realm;
 import io.realm.mongodb.App;
 import io.realm.mongodb.AppConfiguration;
 import io.realm.mongodb.Credentials;
+import io.realm.mongodb.RealmResultTask;
 import io.realm.mongodb.User;
 import io.realm.mongodb.mongo.MongoClient;
 import io.realm.mongodb.mongo.MongoCollection;
 import io.realm.mongodb.mongo.MongoDatabase;
+import io.realm.mongodb.mongo.iterable.MongoCursor;
 
 public class Database extends Application {
 
@@ -96,12 +101,14 @@ public class Database extends Application {
         });
     }
 
-    public static void registerNewAccount(Account account) {
+    public static Account registerNewAccount(Account account) {
         User user = app.currentUser();
         assert user != null;
+        account.setId(new ObjectId().toString());
+        account.setUserId(new ObjectId(user.getId()).toString());
 
-        accountCollection.insertOne(new Document("_id", new ObjectId())
-                .append("userId", new ObjectId(user.getId()))
+        accountCollection.insertOne(new Document("_id", new ObjectId(account.getId()))
+                .append("userId", new ObjectId(account.getUserId()))
                 .append("email", account.getEmail())
                 .append("name", account.getFullName())
                 .append("type", "none")
@@ -113,6 +120,7 @@ public class Database extends Application {
                 Log.e("Database", "Error inserting the data, " + result.getError().getErrorMessage());
             }
         });
+        return account;
     }
 
     public static Account getAccount(String id) {
@@ -143,15 +151,42 @@ public class Database extends Application {
 
         Account account = new Account();
         if (accountData != null) {
-            account.setFullName(accountData.getString("name"));
-            account.setEmail(accountData.getString("email"));
-            account.setUserId(accountData.getObjectId("userId").toString());
-            account.setId(accountData.getObjectId("_id").toString());
-            account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
+            account = Database.setAccountFromDatabase(accountData);
         }
 
         executor.shutdown();
         return account;
+    }
+
+    public static Team getTeamFromDatabase(String id) {
+        Document queryFilter = new Document("_id", new ObjectId(id));
+
+        class MyCallable implements Callable<Document> {
+            @Override
+            public Document call() throws Exception {
+                return teamCollection.findOne(queryFilter).get();
+            }
+        }
+
+        // Creates a thread like object that can take in arguments
+        ExecutorService executor = Executors.newFixedThreadPool(1);
+        Callable<Document> callable = new MyCallable();
+        Future<Document> future = executor.submit(callable);
+        Document teamData = new Document();
+
+        try {
+            teamData = future.get();
+        } catch (InterruptedException | ExecutionException | CancellationException e) {
+            e.printStackTrace();
+        }
+
+        Team team = null;
+        if (teamData != null) {
+            team = Database.setTeamFromDatabase(teamData);
+        }
+
+        executor.shutdown();
+        return team;
     }
 
     public static Team getTeam(String id) {
@@ -161,6 +196,37 @@ public class Database extends Application {
             }
         }
         return null;
+    }
+
+    public static void replaceTeam(Team team) {
+        for (Team t: teams) {
+            if (t.getId().equals(team.getId())) {
+                teams.remove(t);
+                teams.add(team);
+                return;
+            }
+        }
+    }
+
+    public static void updateTeams(Account account) {
+        ArrayList<Team> teams = new ArrayList<>();
+
+        RealmResultTask<MongoCursor<Document>> iterator = teamCollection.find(new Document()).iterator();
+        iterator.getAsync(result1 -> {
+            if (result1.isSuccess()) {
+                MongoCursor<Document> results = result1.get(); // Next team document
+                while (results.hasNext()) {
+                    Document teamData = results.next();
+                    if (account.getTeamIds().contains(teamData.getObjectId("_id").toString())) {
+                        Team team = setTeamFromDatabase(teamData);
+                        teams.add(team); // Adds team to the team list
+                        setTeams(teams);
+                    }
+                }
+            } else {
+                Log.e("Database", "Error trying to loop through teams collection, " + result1.getError().toString());
+            }
+        });
     }
 
     public static Account setAccountFromDatabase(Document accountData) {

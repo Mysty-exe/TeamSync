@@ -88,7 +88,7 @@ public class HomePageActivity extends AppCompatActivity {
                                     startActivity(i);
                                     finish(); // Closes this activity
                                 } else {
-                                    Log.e("Database", "Error trying to loop through teams collection, " + result.getError().toString());
+                                    Log.e("Database", "Error trying to loop through teams collection, " + result1.getError().toString());
                                 }
                             });
                         } else {

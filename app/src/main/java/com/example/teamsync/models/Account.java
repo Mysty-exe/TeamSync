@@ -116,6 +116,10 @@ public class Account implements Parcelable {
         this.teamIds = teamIds;
     }
 
+    public void removeTeamId(String id) {
+        this.teamIds.remove(id);
+    }
+
     public List<String> getMessages() {
         return messages;
     }

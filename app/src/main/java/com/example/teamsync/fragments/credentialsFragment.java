@@ -105,7 +105,7 @@ public class credentialsFragment extends Fragment {
 
             // Sets account object and registers it
             account = new Account(name, email);
-            Database.registerNewAccount(account);
+            account = Database.registerNewAccount(account);
         } else {
             if (it.getError().getErrorIntValue() == 4348) {
                 Log.e("Database", "Error Registering the User, " + it.getError().toString());

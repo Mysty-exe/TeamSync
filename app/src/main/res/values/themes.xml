@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Base application theme. -->
     <style name="Theme.TeamSync" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@mipmap/whitebg</item>
         <item name="colorPrimary">@color/maroon</item>
         <item name="colorPrimaryDark">@color/maroon</item>
         <item name="colorSecondary">@color/gold</item>
