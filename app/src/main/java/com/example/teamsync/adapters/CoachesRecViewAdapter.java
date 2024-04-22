@@ -28,10 +28,6 @@ public class CoachesRecViewAdapter extends RecyclerView.Adapter<CoachesRecViewAd
     private AlertDialog.Builder builder;
     private Context context;
 
-    public ArrayList<String> getCoaches() {
-        return coaches;
-    }
-
     @SuppressLint("NotifyDataSetChanged")
     public void setCoaches(ArrayList<String> coaches) {
         this.coaches.clear();
@@ -56,7 +52,7 @@ public class CoachesRecViewAdapter extends RecyclerView.Adapter<CoachesRecViewAd
 
         Team team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
         assert team != null;
-        if (coaches.get(holder.getAdapterPosition()).equals(team.getCoach())) {
+        if (coaches.get(holder.getAdapterPosition()).equals(team.getCoach()) && !Database.currentAcc.getUserId().equals(coaches.get(position))) {
             holder.imgMenu.setVisibility(View.VISIBLE);
         } else {
             holder.imgMenu.setVisibility(View.GONE);

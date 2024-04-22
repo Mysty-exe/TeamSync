@@ -31,7 +31,7 @@ public class userTypeFragment extends Fragment {
     RelativeLayout coachCardLayout, playerCardLayout, parentCardLayout;
     MaterialCardView coachCard, playerCard, parentCard;
     MaterialButton createAccBtn;
-    String type;
+    String type = "";
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,

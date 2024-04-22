@@ -211,7 +211,8 @@ public class Event implements Parcelable {
         }
 
         String[] listOfPlayers = event.getAccepted().split(", ");
-        event.setAttendance(listOfPlayers.length + " / " + players.size() + " People Confirmed");
+        int length = listOfPlayers.length == 1 ? 0 : listOfPlayers.length;
+        event.setAttendance(length + " / " + players.size() + " People Confirmed");
         return event;
     }
 

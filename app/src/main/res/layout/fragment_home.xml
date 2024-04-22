@@ -106,7 +106,7 @@
                             android:fontFamily="@font/nunito"
                             android:inputType="textMultiLine"
                             android:textColor="@color/maroon"
-                            android:textColorHint="@color/gold"></com.google.android.material.textfield.TextInputEditText>
+                            android:textColorHint="@color/gold"/>
 
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -119,29 +119,35 @@
                         android:gravity="right"
                         android:visibility="gone">
 
-                        <com.google.android.material.button.MaterialButton
+                        <com.github.leandroborgesferreira.loadingbutton.customViews.CircularProgressButton
                             android:id="@+id/cancelBtn"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/nunito"
-                            android:text="Cancel"
+                            android:backgroundTint="#00000000"
+                            app:spinning_bar_color="@color/gold"
                             android:textColor="@color/gold"
+                            android:fontFamily="@font/nunito"
+                            app:initialCornerAngle="40dp"
+                            app:finalCornerAngle="40dp"
+                            android:text="Cancel"
                             android:textSize="16sp"
-                            app:strokeColor="@color/maroon" />
+                            android:elevation="0dp"/>
 
-                        <com.google.android.material.button.MaterialButton
+                        <com.github.leandroborgesferreira.loadingbutton.customViews.CircularProgressButton
                             android:id="@+id/postBtn"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginLeft="30dp"
                             android:layout_marginRight="20dp"
-                            android:fontFamily="@font/nunito"
-                            android:text="Post"
+                            android:backgroundTint="#00000000"
+                            app:spinning_bar_color="@color/gold"
                             android:textColor="@color/gold"
+                            android:fontFamily="@font/nunito"
+                            app:initialCornerAngle="40dp"
+                            app:finalCornerAngle="40dp"
+                            android:text="Post"
                             android:textSize="16sp"
-                            app:strokeColor="@color/maroon" />
+                            android:elevation="0dp"/>
                     </LinearLayout>
 
                 </RelativeLayout>

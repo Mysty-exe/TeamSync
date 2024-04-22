@@ -169,6 +169,7 @@ public class eventsFragment extends Fragment {
             team = Database.getTeamFromDatabase(team.getId());
             if (team != null) {
                 Database.replaceTeam(team);
+                adapter.setEvents(team.getEvents());
                 refreshLayout.setRefreshing(false);
             } else {
                 Toast.makeText(getContext(), "Couldn't find any events for this team", Toast.LENGTH_SHORT).show();

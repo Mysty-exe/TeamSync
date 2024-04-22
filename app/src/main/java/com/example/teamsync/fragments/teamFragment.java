@@ -28,6 +28,9 @@ import com.example.teamsync.models.Team;
 
 public class teamFragment extends Fragment {
 
+    private CoachesRecViewAdapter coachesAdapter;
+    private PlayersRecViewAdapter playersAdapter;
+    private ParentsRecViewAdapter parentsAdapter;
     private Team team;
     SwipeRefreshLayout swipeRefresh;
 
@@ -47,19 +50,19 @@ public class teamFragment extends Fragment {
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
 
         // Sets coaches adapter
-        CoachesRecViewAdapter coachesAdapter = new CoachesRecViewAdapter(getContext());
+        coachesAdapter = new CoachesRecViewAdapter(getContext());
         coachesAdapter.setCoaches(team.getCoaches());
         coachesRecView.setAdapter(coachesAdapter);
         coachesRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         // Sets players adapter
-        PlayersRecViewAdapter playersAdapter = new PlayersRecViewAdapter(getContext());
+        playersAdapter = new PlayersRecViewAdapter(getContext());
         playersAdapter.setPlayers(team.getPlayers());
         playersRecView.setAdapter(playersAdapter);
         playersRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         // Sets parent adapter
-        ParentsRecViewAdapter parentsAdapter = new ParentsRecViewAdapter(getContext());
+        parentsAdapter = new ParentsRecViewAdapter(getContext());
         parentsAdapter.setParents(team.getParents());
         parentsRecView.setAdapter(parentsAdapter);
         parentsRecView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -83,6 +86,9 @@ public class teamFragment extends Fragment {
             team = Database.getTeamFromDatabase(team.getId());
             if (team != null) {
                 Database.replaceTeam(team);
+                coachesAdapter.setCoaches(team.getCoaches());
+                playersAdapter.setPlayers(team.getPlayers());
+                parentsAdapter.setParents(team.getParents());
                 swipeRefresh.setRefreshing(false);
             } else {
                 Toast.makeText(getContext(), "Couldn't find this team", Toast.LENGTH_SHORT).show();

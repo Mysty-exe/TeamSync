@@ -115,10 +115,17 @@ public class Team {
         return announcements;
     }
 
+    public void addAnnouncement(Announcement announcement, Boolean update) {
+        this.announcements.add(0, announcement);
+        if (update) {
+            Database.updateTeam(this);
+        }
+    }
+
     public void setAnnouncements(ArrayList<Announcement> announcements, Boolean update) {
         this.announcements = announcements;
         if (update) {
-            Database.updateEventsAndAnnouncements(this);
+            Database.updateTeam(this);
         }
     }
 
@@ -129,7 +136,7 @@ public class Team {
     public void setEvents(ArrayList<Event> events, Boolean update) {
         this.events = events;
         if (update) {
-            Database.updateEventsAndAnnouncements(this);
+            Database.updateTeam(this);
         }
     }
 

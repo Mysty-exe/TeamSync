@@ -56,8 +56,8 @@
             android:id="@+id/sportImg"
             android:layout_width="125dp"
             android:layout_height="125dp"
-            android:layout_marginRight="40dp"
-            android:layout_toLeftOf="@id/imgMenu"/>
+            android:layout_marginLeft="40dp"
+            android:layout_toRightOf="@id/text"/>
 
         <ImageView
             android:id="@+id/imgMenu"

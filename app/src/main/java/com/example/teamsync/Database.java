@@ -124,16 +124,12 @@ public class Database extends Application {
     }
 
     public static Account getAccount(String id) {
-        Log.d("Database", "Id: " + id);
         Document queryFilter = new Document("userId", new ObjectId(id));
 
         class MyCallable implements Callable<Document> {
             @Override
             public Document call() throws Exception {
                 Document accountData = accountCollection.findOne(queryFilter).get();
-                Log.i("Database", "Successfully found the accounttt");
-                Log.i("Database", "Query: " + queryFilter);
-                Log.i("Database", "Data: " + accountData);
                 return accountData;
             }
         }
@@ -164,7 +160,7 @@ public class Database extends Application {
 
         class MyCallable implements Callable<Document> {
             @Override
-            public Document call() throws Exception {
+            public Document call() {
                 return teamCollection.findOne(queryFilter).get();
             }
         }
@@ -178,6 +174,7 @@ public class Database extends Application {
         try {
             teamData = future.get();
         } catch (InterruptedException | ExecutionException | CancellationException e) {
+            Log.e("Database", "Error looking for team");
             e.printStackTrace();
         }
 
@@ -207,6 +204,7 @@ public class Database extends Application {
                 return;
             }
         }
+        setTeams(teams);
     }
 
     public static void updateTeams(Account account) {
@@ -305,19 +303,6 @@ public class Database extends Application {
     }
 
     public static void updateTeam(Team team) {
-        Document queryFilter = new Document("_id", new ObjectId(team.getId()));
-        Document updatedDoc = getDocumentFromTeam(team);
-
-        Database.teamCollection.updateOne(queryFilter, updatedDoc).getAsync(result -> {
-            if (result.isSuccess()) {
-                Log.i("Database", "Successfully updated team settings");
-            } else {
-                Log.e("Database", "Error updating team settings, " + result.getError().toString());
-            }
-        });
-    }
-
-    public static void updateEventsAndAnnouncements(Team team) {
         ArrayList<ArrayList> announcements = new ArrayList<>();
         for (Announcement a: team.getAnnouncements()) {
             ArrayList<String> announcement = new ArrayList<>();

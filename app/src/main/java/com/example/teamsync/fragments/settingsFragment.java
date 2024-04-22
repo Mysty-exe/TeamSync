@@ -43,7 +43,7 @@ public class settingsFragment extends Fragment {
         announcementSwitch = view.findViewById(R.id.announcementSwitch);
 
         // Presets views
-        announcementSwitch.setChecked(true);
+        announcementSwitch.setChecked(team.isPostAnnouncements());
         teamNameTxt.setText(team.getName());
         RadioButton ageBtn = getAge(view, team);
         RadioButton genderBtn = getGender(view, team);

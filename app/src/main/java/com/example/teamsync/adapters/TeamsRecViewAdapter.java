@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
@@ -33,6 +34,7 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
     private AlertDialog.Builder builder;
     private List<String> teams = new ArrayList<>();
     private final Context context;
+    private Handler handler = new Handler();
 
     public List<String> getTeamIds() {
         return teams;
@@ -71,10 +73,12 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         holder.itemView.setOnClickListener(v -> {
-            holder.loadingWheel.setVisibility(View.VISIBLE);
-            Database.getCurrentAcc().setActiveTeam(teams.get(position));
+            handler.post(() -> {
+                holder.loadingWheel.setVisibility(View.VISIBLE);
+            });
             Intent intent = new Intent(context, TeamActivity.class);
             intent.putExtra("Team", teams.get(position));
+            Database.getCurrentAcc().setActiveTeam(teams.get(position));
             context.startActivity(intent);
         });
 
@@ -125,7 +129,6 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
                 builder.setPositiveButton("Confirm",
                         (dialog, which) -> {
                             if (Database.currentAcc.getType().equals("Coach") && Database.currentAcc.getUserId().equals(team.getCoach())) {
-                                Log.i("Database", "Id: " + teams.get(holder.getAdapterPosition()));
                                 Document queryFilter = new Document("_id", new ObjectId(teams.get(holder.getAdapterPosition())));
                                 Database.teamCollection.deleteOne(queryFilter).getAsync(result -> {
                                     if (result.isSuccess()) {
