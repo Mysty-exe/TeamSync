@@ -86,9 +86,7 @@ public class TeamActivity extends AppCompatActivity {
             if (item.getItemId() == R.id.profile) { // Checks if profile button has been pressed
                 startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class));
             } else if (item.getItemId() == R.id.logout) {
-                Database.logout(); // Logout of account
-                Database.anonymousLogin(); // Anonymously login
-                Database.clearCurrentAcc();
+                Database.logoutFragment(); // Logout of account
                 // Switch Activity from Team Activity to Home Page Activity
                 startActivity(new Intent(TeamActivity.this, HomePageActivity.class));
                 finish();

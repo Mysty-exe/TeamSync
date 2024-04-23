@@ -83,21 +83,25 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
         });
 
         Team team = Database.getTeam(teams.get(position));
-        holder.txtTeam.setText(team.getName());
-        holder.txtCoach.setText(Database.getAccount(team.getCoach()).getFullName());
-        holder.imgSport.setImageResource(team.getImage());
-        holder.loadingWheel.setVisibility(View.GONE);
+        if (team != null) {
+            holder.txtTeam.setText(team.getName());
+            holder.txtCoach.setText(Database.getAccount(team.getCoach()).getFullName());
+            holder.imgSport.setImageResource(team.getImage());
+            holder.loadingWheel.setVisibility(View.GONE);
 
-        int menuId;
-        if (Database.getCurrentAcc().getType().equals("Coach") && Database.currentAcc.getUserId().equals(team.getCoach())) {
-            menuId = R.id.delete;
+            int menuId;
+            if (Database.getCurrentAcc().getType().equals("Coach") && Database.currentAcc.getUserId().equals(team.getCoach())) {
+                menuId = R.id.delete;
+            } else {
+                menuId = R.id.leave;
+            }
+
+            holder.imgMenu.setOnClickListener(v -> {
+                optionsListener(holder, v, team, menuId);
+            });
         } else {
-            menuId = R.id.leave;
+            Log.e("Database", "Couldn't find team");
         }
-
-        holder.imgMenu.setOnClickListener(v -> {
-            optionsListener(holder, v, team, menuId);
-        });
     }
 
     @Override
@@ -142,17 +146,26 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
                                 setTeamIds(teams);
                                 Database.getCurrentAcc().setTeamIds(teams);
                             } else {
-                                Log.i("Database", "Successfully left the team.");
-                                ArrayList<String> teamPlayers = team.getPlayers();
-                                List<String> teamIds = Database.currentAcc.getTeamIds();
-                                teamPlayers.remove(Database.currentAcc.getUserId());
-                                teams.remove(team.getId());
-                                team.setPlayers(teamPlayers);
-                                Database.currentAcc.setTeamIds(teams);
+                                if (Database.getCurrentAcc().getType().equals("Player")) {
+                                    ArrayList<String> teamPlayers = team.getPlayers();
+                                    teamPlayers.remove(Database.currentAcc.getUserId());
+                                    team.setPlayers(teamPlayers);
+                                } else if (Database.getCurrentAcc().getType().equals("Coach")) {
+                                    ArrayList<String> teamCoaches = team.getCoaches();
+                                    teamCoaches.remove(Database.currentAcc.getUserId());
+                                    team.setPlayers(teamCoaches);
+                                } else if (Database.getCurrentAcc().getType().equals("Parent")) {
+                                    ArrayList<String> teamParents = team.getParents();
+                                    teamParents.remove(Database.currentAcc.getUserId());
+                                    team.setPlayers(teamParents);
+                                }
 
-                                Database.updateAccount(Database.currentAcc);
                                 Database.updateTeam(team);
+                                Database.currentAcc.setTeamIds(teams);
+                                Database.updateAccount(Database.currentAcc);
+                                teams.remove(team.getId());
                                 Database.updateTeams(Database.getCurrentAcc());
+                                Log.i("Database", "Successfully left the team.");
                             }
                         });
                 builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {

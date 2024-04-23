@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 
 import io.realm.Realm;
 import io.realm.mongodb.App;
@@ -96,6 +97,21 @@ public class Database extends Application {
             user.logOutAsync(result -> {
                 if (result.isSuccess()) {
                     Log.i("Database", "Successfully logged out the user.");
+                } else {
+                    Log.i("Database", "Error logging out/removing the user, " + result.getError().toString());
+                }
+            });
+        }
+    }
+
+    public static void logoutFragment() {
+        User user = app.currentUser();
+        if (user != null) {
+            user.logOutAsync(result -> {
+                if (result.isSuccess()) {
+                    Log.i("Database", "Successfully logged out the user.");
+                    Database.anonymousLogin();
+                    Database.clearCurrentAcc(); // Clears the account from Database
                 } else {
                     Log.i("Database", "Error logging out/removing the user, " + result.getError().toString());
                 }
@@ -275,6 +291,7 @@ public class Database extends Application {
         team.setPostAnnouncements(teamData.getBoolean("post", false));
         team.setCoaches(teamData.get("coaches", new ArrayList<>()));
         team.setPlayers(teamData.get("players", new ArrayList<>()));
+        team.setParents(teamData.get("parents", new ArrayList<>()));
 
         ArrayList<Announcement> teamAnnouncements = new ArrayList<>();
         ArrayList<ArrayList<String>> dataAnnouncements = teamData.get("announcements", new ArrayList<>());

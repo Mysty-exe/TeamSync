@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,7 +41,6 @@ public class teamFragment extends Fragment {
 
         // Sets layout and recycler view objects based on their id
         people = view.findViewById(R.id.people);
-        loadingScreen = view.findViewById(R.id.loadingScreen);
         coachesGroup = view.findViewById(R.id.coaches);
         playersGroup = view.findViewById(R.id.players);
         parentsGroup = view.findViewById(R.id.parents);
@@ -104,13 +104,12 @@ public class teamFragment extends Fragment {
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {
-            Team newTeam = Database.getTeamFromDatabase(team.getId());
-            if (newTeam != null) {
-                Database.replaceTeam(newTeam);
-                coachesAdapter.setCoaches(newTeam.getCoaches());
-                playersAdapter.setPlayers(newTeam.getPlayers());
-                parentsAdapter.setParents(newTeam.getParents());
-                team = newTeam;
+            team = Database.getTeamFromDatabase(team.getId());
+            if (team != null) {
+                Database.replaceTeam(team);
+                coachesAdapter.setCoaches(team.getCoaches());
+                playersAdapter.setPlayers(team.getPlayers());
+                parentsAdapter.setParents(team.getParents());
                 checkPeople();
                 swipeRefresh.setRefreshing(false);
             } else {

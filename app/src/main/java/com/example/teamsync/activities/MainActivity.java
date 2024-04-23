@@ -63,6 +63,13 @@ public class MainActivity extends AppCompatActivity {
                             Account account = Database.setAccountFromDatabase(accountData);
                             account.setTeamIds(Database.currentAcc.getTeamIds());
                             Database.updateAccount(account);
+
+                            for (Team t: Database.teams) {
+                                ArrayList<String> parents = t.getParents();
+                                parents.add(account.getUserId());
+                                t.setParents(parents);
+                                Database.updateTeam(t);
+                            }
                         }
                     });
                 });
@@ -213,9 +220,7 @@ public class MainActivity extends AppCompatActivity {
 //                    Switches activity from MainActivity to UserSettingsActivity
                 startActivity(new Intent(MainActivity.this, UserSettingsActivity.class));
             } else if (item.getItemId() == R.id.logout) {
-                Database.logout(); // Logouts of current account
-                Database.anonymousLogin();
-                Database.clearCurrentAcc(); // Clears the account from Database
+                Database.logoutFragment(); // Logouts of current account
 //                    Switches activity from MainActivity to HomePage
                 startActivity(new Intent(MainActivity.this, HomePageActivity.class));
                 finish();
@@ -231,7 +236,6 @@ public class MainActivity extends AppCompatActivity {
         new Handler(Looper.getMainLooper()).post(() -> {
             Account account = Database.getAccount(Database.getCurrentAcc().getUserId());
             ArrayList<Team> teams = new ArrayList<>();
-            adapter.setTeamIds(account.getTeamIds());
 
             RealmResultTask<MongoCursor<Document>> iterator = Database.teamCollection.find(new Document()).iterator();
             iterator.getAsync(result1 -> {
@@ -248,6 +252,7 @@ public class MainActivity extends AppCompatActivity {
 
                     Database.setCurrentAcc(account);
                     checkMessages();
+                    adapter.setTeamIds(account.getTeamIds());
                     swipeRefreshLayout.setRefreshing(false);
                 } else {
                     Log.e("Database", "Error trying to loop through teams collection, " + result1.getError().toString());

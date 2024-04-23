@@ -32,8 +32,7 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
 
     @SuppressLint("NotifyDataSetChanged")
     public void setAnnouncements(ArrayList<Announcement> announcements) {
-        this.announcements.clear();
-        this.announcements.addAll(announcements);
+        this.announcements = announcements;
         notifyDataSetChanged();
     }
 
@@ -130,8 +129,7 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
                     Database.getTeam(teamId).setAnnouncements(announcements, true);
                     hideKeyboardFrom(context.getApplicationContext(), v12);
                 });
-            }
-            if (item.getItemId() == R.id.delete) {
+            } else if (item.getItemId() == R.id.delete) {
                 confirmDialog();
                 builder.setPositiveButton("Confirm",
                         (dialog, which) -> {
