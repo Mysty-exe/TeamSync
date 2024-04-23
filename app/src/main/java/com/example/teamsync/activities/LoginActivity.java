@@ -129,34 +129,48 @@ public class LoginActivity extends AppCompatActivity {
                                 if (result2.isSuccess()) {
                                     Log.i("Database", "Successfully found the account to login with.");
                                     Document accountData = result2.get(); // sets to function result
-                                    Account account = Database.setAccountFromDatabase(accountData); // Gets account object from document
-                                    Database.setCurrentAcc(account);
 
-                                    // Loops through teams in team collections
-                                    ArrayList<Team> teams = new ArrayList<>();
-                                    RealmResultTask<MongoCursor<Document>> iterator = Database.teamCollection.find(new Document()).iterator();
-                                    iterator.getAsync(result1 -> {
-                                        if (result1.isSuccess()) {
-                                            MongoCursor<Document> results = result1.get();
-                                            while (results.hasNext()) {
-                                                Document teamDocument = results.next();
-                                                if (Database.currentAcc.getTeamIds().contains(teamDocument.getObjectId("_id").toString())) {
-                                                    // Gets team object from Document and adds it to list of teams
-                                                    Team team = Database.setTeamFromDatabase(teamDocument);
-                                                    teams.add(team);
-                                                    Database.setTeams(teams);
+                                    if (accountData != null) {
+                                        Account account = Database.setAccountFromDatabase(accountData); // Gets account object from document
+                                        Database.setCurrentAcc(account);
+
+                                        // Loops through teams in team collections
+                                        ArrayList<Team> teams = new ArrayList<>();
+                                        RealmResultTask<MongoCursor<Document>> iterator = Database.teamCollection.find(new Document()).iterator();
+                                        iterator.getAsync(result1 -> {
+                                            if (result1.isSuccess()) {
+                                                MongoCursor<Document> results = result1.get();
+
+                                                if (results != null) {
+                                                    while (results.hasNext()) {
+                                                        Document teamDocument = results.next();
+                                                        if (Database.currentAcc.getTeamIds().contains(teamDocument.getObjectId("_id").toString())) {
+                                                            // Gets team object from Document and adds it to list of teams
+                                                            Team team = Database.setTeamFromDatabase(teamDocument);
+                                                            teams.add(team);
+                                                            Database.setTeams(teams);
+                                                        }
+                                                        // Goes from Login Activity to Main Activity
+                                                        Intent i = new Intent(LoginActivity.this, MainActivity.class);
+                                                        startActivity(i);
+                                                        finish();
+                                                    }
+                                                } else {
+                                                    Log.e("Database", "Error looping through teams in collection");
                                                 }
-                                                // Goes from Login Activity to Main Activity
-                                                Intent i = new Intent(LoginActivity.this, MainActivity.class);
-                                                startActivity(i);
-                                                finish();
+                                            } else {
+                                                Log.e("Database", "Error looping through teams in collection, " + result1.getError().toString());
+                                                loginBtn.stopAnimation();
+                                                loginBtn.setText("Login");
                                             }
-                                        } else {
-                                            Log.e("Database", "Error looping through teams in collection, " + result1.getError().toString());
-                                            loginBtn.stopAnimation();
-                                            loginBtn.setText("Login");
-                                        }
-                                    });
+                                        });
+                                    } else {
+                                        Toast.makeText(this, "Couldn't find your account", Toast.LENGTH_SHORT).show();
+                                        Log.e("Database", "Error trying to find your account.");
+                                        Intent i = new Intent(LoginActivity.this, HomePageActivity.class);
+                                        startActivity(i);
+                                        finish();
+                                    }
                                 }
                             });
                         } else {

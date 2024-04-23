@@ -32,7 +32,8 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
 
     @SuppressLint("NotifyDataSetChanged")
     public void setAnnouncements(ArrayList<Announcement> announcements) {
-        this.announcements = announcements;
+        this.announcements.clear();
+        this.announcements.addAll(announcements);
         notifyDataSetChanged();
     }
 
@@ -59,12 +60,7 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
         if (!announcements.get(position).getSenderId().equals(Database.currentAcc.getUserId())) {
             holder.imgMenu.setVisibility(View.GONE);
         }
-        String name = Database.getAccount(announcements.get(position).getSenderId()).getFullName();
-        if (name != null) {
-            holder.personTxt.setText(name);
-        } else {
-            holder.personTxt.setText("Unknown");
-        }
+        holder.personTxt.setText(announcements.get(position).getSenderName());
         holder.timeTxt.setText(announcements.get(position).getTime());
         holder.announcementTxt.setText(announcements.get(position).getMessage());
         if (announcements.get(holder.getAdapterPosition()).isEdited().equals("True")) {

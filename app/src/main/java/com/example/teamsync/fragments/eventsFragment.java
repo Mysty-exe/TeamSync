@@ -12,6 +12,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.format.DateFormat;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -166,10 +167,11 @@ public class eventsFragment extends Fragment {
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {
-            team = Database.getTeamFromDatabase(team.getId());
-            if (team != null) {
-                Database.replaceTeam(team);
-                adapter.setEvents(team.getEvents());
+            Team newTeam = Database.getTeamFromDatabase(team.getId());
+            if (newTeam != null) {
+                Database.replaceTeam(newTeam);
+                adapter.setEvents(Event.getEventsForDay(newTeam.getEvents(), currentCalDate));
+                team = newTeam;
                 refreshLayout.setRefreshing(false);
             } else {
                 Toast.makeText(getContext(), "Couldn't find any events for this team", Toast.LENGTH_SHORT).show();

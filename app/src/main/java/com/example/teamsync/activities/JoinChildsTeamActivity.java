@@ -81,15 +81,12 @@ public class JoinChildsTeamActivity extends AppCompatActivity {
                     error.set(true);
                 } else {
                     emailInput.setError(null); // Removes any errors
-                    ArrayList<String> messages = accountData.get("teamids", new ArrayList<>());
+                    ArrayList<String> messages = accountData.get("messages", new ArrayList<>());
                     if (!messages.contains(Database.currentAcc.getEmail())) {
                         messages.add(Database.currentAcc.getEmail());
 
-                        Account account = new Account(accountData.getString("name"), accountData.getString("email"));
-                        account.setUserId(accountData.getObjectId("userId").toString());
-                        account.setId(accountData.getObjectId("_id").toString());
-                        account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
-                        account.setType(accountData.getString("type"));
+                        Account account = Database.setAccountFromDatabase(accountData);
+                        account.setMessages(messages);
 
                         // Updates player account in the collection
                         Database.accountCollection.updateOne(queryFilter, Database.getDocumentFromAccount(account)).getAsync(result1 -> {

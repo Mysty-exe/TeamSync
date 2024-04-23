@@ -142,8 +142,9 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
                                 setTeamIds(teams);
                                 Database.getCurrentAcc().setTeamIds(teams);
                             } else {
+                                Log.i("Database", "Successfully left the team.");
                                 ArrayList<String> teamPlayers = team.getPlayers();
-                                List<String> teams = Database.currentAcc.getTeamIds();
+                                List<String> teamIds = Database.currentAcc.getTeamIds();
                                 teamPlayers.remove(Database.currentAcc.getUserId());
                                 teams.remove(team.getId());
                                 team.setPlayers(teamPlayers);
@@ -151,6 +152,7 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
 
                                 Database.updateAccount(Database.currentAcc);
                                 Database.updateTeam(team);
+                                Database.updateTeams(Database.getCurrentAcc());
                             }
                         });
                 builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {

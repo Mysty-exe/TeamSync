@@ -3,14 +3,12 @@ package com.example.teamsync.models;
 import java.util.UUID;
 
 public class Announcement {
-    private final String senderId;
-    private final String time;
-    private String message;
-    private String team;
-    private String edited;
+    private final String senderId, time;
+    private String senderName, message, team, edited;
 
-    public Announcement(String senderId, String time, String message, String team, String edited) {
+    public Announcement(String senderId, String senderName, String time, String message, String team, String edited) {
         this.senderId = senderId;
+        this.senderName = senderName;
         this.time = time;
         this.message = message;
         this.team = team;
@@ -19,6 +17,14 @@ public class Announcement {
 
     public String getSenderId() {
         return senderId;
+    }
+
+    public String getSenderName() {
+        return senderName;
+    }
+
+    public void setSenderName(String name) {
+        this.senderName = name;
     }
 
     public String getTime() {

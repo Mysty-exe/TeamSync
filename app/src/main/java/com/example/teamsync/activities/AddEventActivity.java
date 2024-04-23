@@ -25,6 +25,8 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
+import org.bson.types.ObjectId;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -159,18 +161,13 @@ public class AddEventActivity extends AppCompatActivity {
 //            Checks if you made an error with either the name, type, time, or address
             if (!error) {
 //                Creates event object and adds it
-                Event event = new Event(date, eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim(), notesInputTxt.getText().toString().trim(), "");
+                Event event = new Event(new ObjectId().toString(), date, eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim(), notesInputTxt.getText().toString().trim(), "");
                 event.setAttendance("0/" + team.getParents().size());
-                addEvent(event);
+                ArrayList<Event> events = Event.editEvent(team.getEvents(), event);
+                team.setEvents(events, true);
                 Toast.makeText(AddEventActivity.this, "Event Added", Toast.LENGTH_SHORT).show();
                 finish();
             }
         });
-    }
-
-    private void addEvent(Event event) {
-        ArrayList<Event> events = team.getEvents();
-        events.add(event);
-        team.setEvents(events, true);
     }
 }

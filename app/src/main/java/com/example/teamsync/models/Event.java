@@ -2,20 +2,22 @@ package com.example.teamsync.models;
 
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 
 import com.example.teamsync.Database;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
 
 public class Event implements Parcelable {
-    private String id = UUID.randomUUID().toString();
-    private String date, name, type, time, place, notes, attendance, accepted, declined;
+    private String id, date, name, type, time, place, notes, attendance, accepted, declined;
 
-    public Event(String date, String name, String type, String time, String place, String notes, String attendance) {
+    public Event(String id, String date, String name, String type, String time, String place, String notes, String attendance) {
+        this.id = id;
         this.date = date;
         this.name = name;
         this.type = type;
@@ -197,33 +199,47 @@ public class Event implements Parcelable {
         String[] declined = event.getDeclined().split(", ");
 
         for (String id: accepted) {
-            if (!players.contains(id)) {
-                String newAccepted = String.join(", ", accepted).replaceFirst(", " + id, "");
-                event.setAccepted(newAccepted);
+            if (!id.isEmpty()) {
+                if (!players.contains(id)) {
+                    String newAccepted;
+                    if (accepted[0].equals(id)) {
+                        if (accepted.length == 1) {
+                            newAccepted = "";
+                        } else {
+                            newAccepted = String.join(", ", accepted).replaceFirst(id + ", ", "");
+                        }
+                    } else {
+                        newAccepted = String.join(", ", accepted).replaceFirst(", " + id, "");
+                    }
+                    event.setAccepted(newAccepted);
+                }
             }
         }
 
         for (String id: declined) {
-            if (!players.contains(id)) {
-                String newDeclined = String.join(", ", declined).replaceFirst(", " + id, "");
-                event.setDeclined(newDeclined);
+            if (!id.isEmpty()) {
+                if (!players.contains(id)) {
+                    String newDeclined = String.join(", ", declined).replaceFirst(", " + id, "");
+                    event.setDeclined(newDeclined);
+                }
             }
         }
 
         String[] listOfPlayers = event.getAccepted().split(", ");
-        int length = listOfPlayers.length == 1 ? 0 : listOfPlayers.length;
+        int length = listOfPlayers.length;
+        if (length == 1) {
+            if (listOfPlayers[0].isEmpty()) {
+                length = 0;
+            }
+        }
         event.setAttendance(length + " / " + players.size() + " People Confirmed");
         return event;
     }
 
-    public static void editEvent(Team team, Event event) {
-        ArrayList<Event> events = team.getEvents();
-        for(int i = 0; i < events.size(); i++) {
-            if (events.get(i).getId().equals(event.getId())) {
-                events.set(i, event);
-            }
-        }
-        team.setEvents(events, true);
+    public static ArrayList<Event> editEvent(ArrayList<Event> events, Event event) {
+        events.removeIf(e -> event.id.equals(e.id));
+        events.add(event);
+        return events;
     }
 
     @Override

@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Parcelable;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -64,6 +65,10 @@ public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdap
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, @SuppressLint("RecyclerView") int position) {
+        if (!Database.getCurrentAcc().getType().equals("Coach")) {
+            holder.imgMenu.setVisibility(View.GONE);
+        }
+        
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, ViewEventActivity.class);
             intent.putExtra("Event", (Parcelable) events.get(position));

@@ -108,7 +108,8 @@ public class EditEventActivity extends AppCompatActivity {
             event.setType(eventsChoice.getText().toString());
             event.setPlace(addressInputTxt.getText().toString().trim());
             event.setNotes(Objects.requireNonNull(notesInputTxt.getText()).toString().trim());
-            Event.editEvent(team, event);
+            ArrayList<Event> events = Event.editEvent(team.getEvents(), event);
+            team.setEvents(events, true);
             Toast.makeText(EditEventActivity.this, "Event Edited", Toast.LENGTH_SHORT).show();
             finish();
         }

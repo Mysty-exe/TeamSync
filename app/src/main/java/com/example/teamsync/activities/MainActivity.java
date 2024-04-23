@@ -56,12 +56,12 @@ public class MainActivity extends AppCompatActivity {
         builder.setPositiveButton("Confirm", // Listener to see if the "positive" button is pressed
                 (dialog, which) -> {
 //                        Document filter that filters through accounts with the email
-                    Document queryFilter = new Document("email", Database.currentAcc.getEmail());
+                    Document queryFilter = new Document("email", args);
                     Database.accountCollection.findOne(queryFilter).getAsync(result -> {
                         if (result.isSuccess()) {
                             Document accountData = result.get(); // Sets accountData to the result of the function
-
                             Account account = Database.setAccountFromDatabase(accountData);
+                            account.setTeamIds(Database.currentAcc.getTeamIds());
                             Database.updateAccount(account);
                         }
                     });
@@ -95,22 +95,16 @@ public class MainActivity extends AppCompatActivity {
         itemTouchHelper.attachToRecyclerView(teamsRecView);
 
         checkTeams();
-
-//        Checks if the account has any messages
-        if (!Database.currentAcc.getMessages().isEmpty()) {
-            for (String email : Database.currentAcc.getMessages()) {
-                dialog(email);
-            }
-            Database.currentAcc.setMessages(new ArrayList<>());
-            Database.updateAccount(Database.currentAcc);
-        }
+        checkMessages();
 
 //        Listener to see if the add button has been pressed
         addFab.setOnClickListener(v -> addTeamListener());
 
 //        Listener to see if the profile button has been pressed
         profileFab.setOnClickListener(this::profileListener);
-        swipeRefreshLayout.setOnRefreshListener(this::refreshListener);
+        swipeRefreshLayout.setOnRefreshListener(this::refreshLayout);
+
+        handler.post(runnable);
     }
 
 //    Allows for team cards to be dragged around
@@ -233,10 +227,11 @@ public class MainActivity extends AppCompatActivity {
         popup.show();
     };
 
-    private void refreshListener() {
+    private void refreshLayout() {
         new Handler(Looper.getMainLooper()).post(() -> {
             Account account = Database.getAccount(Database.getCurrentAcc().getUserId());
             ArrayList<Team> teams = new ArrayList<>();
+            adapter.setTeamIds(account.getTeamIds());
 
             RealmResultTask<MongoCursor<Document>> iterator = Database.teamCollection.find(new Document()).iterator();
             iterator.getAsync(result1 -> {
@@ -252,6 +247,7 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     Database.setCurrentAcc(account);
+                    checkMessages();
                     swipeRefreshLayout.setRefreshing(false);
                 } else {
                     Log.e("Database", "Error trying to loop through teams collection, " + result1.getError().toString());
@@ -272,6 +268,17 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 notFoundGroup.setVisibility(View.GONE);
             }
+        }
+    }
+
+    private void checkMessages() {
+        //        Checks if the account has any messages
+        if (!Database.currentAcc.getMessages().isEmpty()) {
+            for (String email : Database.currentAcc.getMessages()) {
+                dialog(email);
+            }
+            Database.currentAcc.setMessages(new ArrayList<>());
+            Database.updateAccount(Database.currentAcc);
         }
     }
 }

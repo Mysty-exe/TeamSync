@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
@@ -16,6 +17,9 @@ import com.example.teamsync.R;
 import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
 import com.google.android.material.button.MaterialButton;
+
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class ViewEventActivity extends Activity {
     Team team;
@@ -71,7 +75,12 @@ public class ViewEventActivity extends Activity {
             notesTxt.setVisibility(View.VISIBLE);
         }
 
-        if (Database.getCurrentAcc().getType().equals("Player")) {
+        String[] accepted = event.getAccepted().split(", ");
+        String[] declined = event.getDeclined().split(", ");
+        Log.d("Database", "Id: " + Database.getCurrentAcc().getUserId());
+        Log.d("Database", "Accepted: " + Arrays.asList(accepted));
+        Log.d("Database", "Declined: " + Arrays.asList(declined));
+        if (Database.getCurrentAcc().getType().equals("Player") && !Arrays.asList(accepted).contains(Database.getCurrentAcc().getUserId()) && !Arrays.asList(declined).contains(Database.getCurrentAcc().getUserId())) {
             attendanceBtns.setVisibility(View.VISIBLE);
         } else {
             attendanceBtns.setVisibility(View.GONE);
@@ -84,17 +93,30 @@ public class ViewEventActivity extends Activity {
 
     private void participateListener() {
         String participatingPlayers = event.getAccepted();
-        participatingPlayers = new StringBuilder(participatingPlayers).insert(participatingPlayers.length(), Database.getCurrentAcc().getUserId()).toString();
+        if (participatingPlayers.isEmpty()) {
+            participatingPlayers = new StringBuilder(participatingPlayers).insert(participatingPlayers.length(), Database.getCurrentAcc().getUserId()).toString();
+        } else {
+            participatingPlayers = new StringBuilder(participatingPlayers).insert(participatingPlayers.length(), ", " + Database.getCurrentAcc().getUserId()).toString();
+        }
         event.setAccepted(participatingPlayers);
         String[] listOfPlayers = participatingPlayers.split(", ");
         event.setAttendance(listOfPlayers.length + " / " + team.getPlayers().size() + " People Confirmed");
-        Event.editEvent(team, event);
+        attendanceTxt.setText(event.getAttendance());
+        ArrayList<Event> events = Event.editEvent(team.getEvents(), event);
+        team.setEvents(events, true);
+        attendanceBtns.setVisibility(View.GONE);
     }
 
     private void declineListener() {
         String decliningPlayers = event.getDeclined();
-        decliningPlayers = new StringBuilder(decliningPlayers).insert(decliningPlayers.length(), Database.getCurrentAcc().getUserId()).toString();
+        if (decliningPlayers.isEmpty()) {
+            decliningPlayers = new StringBuilder(decliningPlayers).insert(decliningPlayers.length(), Database.getCurrentAcc().getUserId()).toString();
+        } else {
+            decliningPlayers = new StringBuilder(decliningPlayers).insert(decliningPlayers.length(), ", " + Database.getCurrentAcc().getUserId()).toString();
+        }
         event.setDeclined(decliningPlayers);
-        Event.editEvent(team, event);
+        ArrayList<Event> events = Event.editEvent(team.getEvents(), event);
+        team.setEvents(events, true);
+        attendanceBtns.setVisibility(View.GONE);
     }
 }

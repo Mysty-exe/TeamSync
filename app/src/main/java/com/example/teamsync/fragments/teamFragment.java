@@ -2,24 +2,21 @@ package com.example.teamsync.fragments;
 
 import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
-
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
 
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
 import com.example.teamsync.Database;
 import com.example.teamsync.R;
-import com.example.teamsync.activities.HomePageActivity;
 import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.adapters.CoachesRecViewAdapter;
 import com.example.teamsync.adapters.ParentsRecViewAdapter;
@@ -28,11 +25,12 @@ import com.example.teamsync.models.Team;
 
 public class teamFragment extends Fragment {
 
+    RelativeLayout people, loadingScreen, coachesGroup, playersGroup, parentsGroup;
     private CoachesRecViewAdapter coachesAdapter;
     private PlayersRecViewAdapter playersAdapter;
     private ParentsRecViewAdapter parentsAdapter;
-    private Team team;
     SwipeRefreshLayout swipeRefresh;
+    private Team team;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -41,13 +39,16 @@ public class teamFragment extends Fragment {
         assert team != null;
 
         // Sets layout and recycler view objects based on their id
-        RelativeLayout coachesGroup = view.findViewById(R.id.coaches);
-        RelativeLayout playersGroup = view.findViewById(R.id.players);
-        RelativeLayout parentsGroup = view.findViewById(R.id.parents);
+        people = view.findViewById(R.id.people);
+        loadingScreen = view.findViewById(R.id.loadingScreen);
+        coachesGroup = view.findViewById(R.id.coaches);
+        playersGroup = view.findViewById(R.id.players);
+        parentsGroup = view.findViewById(R.id.parents);
         RecyclerView coachesRecView = view.findViewById(R.id.coachesRecView);
         RecyclerView playersRecView = view.findViewById(R.id.playersRecView);
         RecyclerView parentsRecView = view.findViewById(R.id.parentsRecView);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
+
 
         // Sets coaches adapter
         coachesAdapter = new CoachesRecViewAdapter(getContext());
@@ -81,14 +82,36 @@ public class teamFragment extends Fragment {
         return view;
     }
 
+    private void checkPeople() {
+        if (team.getCoaches().isEmpty()) {
+            coachesGroup.setVisibility(View.GONE);
+        } else {
+            coachesGroup.setVisibility(View.VISIBLE);
+        }
+
+        if (team.getPlayers().isEmpty()) {
+            playersGroup.setVisibility(View.GONE);
+        } else {
+            playersGroup.setVisibility(View.VISIBLE);
+        }
+
+        if (team.getParents().isEmpty()) {
+            parentsGroup.setVisibility(View.GONE);
+        } else {
+            parentsGroup.setVisibility(View.VISIBLE);
+        }
+    }
+
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {
-            team = Database.getTeamFromDatabase(team.getId());
-            if (team != null) {
-                Database.replaceTeam(team);
-                coachesAdapter.setCoaches(team.getCoaches());
-                playersAdapter.setPlayers(team.getPlayers());
-                parentsAdapter.setParents(team.getParents());
+            Team newTeam = Database.getTeamFromDatabase(team.getId());
+            if (newTeam != null) {
+                Database.replaceTeam(newTeam);
+                coachesAdapter.setCoaches(newTeam.getCoaches());
+                playersAdapter.setPlayers(newTeam.getPlayers());
+                parentsAdapter.setParents(newTeam.getParents());
+                team = newTeam;
+                checkPeople();
                 swipeRefresh.setRefreshing(false);
             } else {
                 Toast.makeText(getContext(), "Couldn't find this team", Toast.LENGTH_SHORT).show();

@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,6 +30,7 @@ import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Announcement;
 import com.example.teamsync.models.Team;
 import com.github.leandroborgesferreira.loadingbutton.customViews.CircularProgressButton;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -39,7 +41,7 @@ public class homeFragment extends Fragment {
     private TextView teamName, coachName, joinCode;
     private LinearLayout announcementBtns;
     private RelativeLayout announcement, notFound;
-    private CircularProgressButton postBtn;
+    private MaterialButton cancelBtn, postBtn;
     private TextInputLayout announcementInput;
     private TextInputEditText announcementTxt;
     private SwipeRefreshLayout swipeRefresh;
@@ -60,7 +62,7 @@ public class homeFragment extends Fragment {
         // Sets view objects based on their ids
         RecyclerView announcementsRecView = view.findViewById(R.id.announcementsRecView);
         announcement = view.findViewById(R.id.announcement);
-        CircularProgressButton cancelBtn = view.findViewById(R.id.cancelBtn);
+        cancelBtn = view.findViewById(R.id.cancelBtn);
         postBtn = view.findViewById(R.id.postBtn);
         teamName = view.findViewById(R.id.teamNameTxt);
         coachName = view.findViewById(R.id.coachTxt);
@@ -102,7 +104,6 @@ public class homeFragment extends Fragment {
 
         // Listener to see if post button has been clicked
         postBtn.setOnClickListener(v -> {
-            postBtn.startAnimation();
             handler.post(addAnnouncement);
             hideKeyboardFrom(getContext(), v);
         });
@@ -113,13 +114,13 @@ public class homeFragment extends Fragment {
         return view;
     }
 
-    private final void setUpLayout() {
+    private void setUpLayout() {
         teamName.setText(team.getName());
         coachName.setText(Database.getAccount(team.getCoach()).getFullName());
         String joinCodeTxt = "Join Code: " + team.getJoinCode();
         joinCode.setText(joinCodeTxt);
         // Checks if account isn't a coach or if the person isn't allowed to post announcements
-        if (!Database.currentAcc.getType().equals("Coach") && !team.isPostAnnouncements()) {
+        if ((!Database.currentAcc.getType().equals("Coach") && !team.isPostAnnouncements()) || Database.currentAcc.getType().equals("Parent")) {
             announcement.setVisibility(View.GONE);
         }
     }
@@ -145,7 +146,7 @@ public class homeFragment extends Fragment {
             @SuppressLint("DefaultLocale") String time = String.format("%02d:%02d %s", (currentTime.getHours() == 12 || currentTime.getHours() == 0) ? 12 : currentTime.getHours() % 12, currentTime.getMinutes(), isPM ? "PM" : "AM");
 
             // Sets announcement object and updates adapter
-            Announcement announcementToAdd = new Announcement(Database.getCurrentAcc().getUserId(), time, announcementTxt.getText().toString(), team.getId(), "False");
+            Announcement announcementToAdd = new Announcement(Database.getCurrentAcc().getUserId(), Database.getCurrentAcc().getFullName(), time, announcementTxt.getText().toString(), team.getId(), "False");
             team.addAnnouncement(announcementToAdd, true);
             adapter.setAnnouncements(team.getAnnouncements());
 
@@ -159,14 +160,15 @@ public class homeFragment extends Fragment {
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {
-            team = Database.getTeamFromDatabase(team.getId());
-            if (team != null) {
-                Database.replaceTeam(team);
-                adapter.setAnnouncements(team.getAnnouncements());
+            Team newTeam = Database.getTeamFromDatabase(team.getId());
+            if (newTeam != null) {
+                Database.replaceTeam(newTeam);
+                adapter.setAnnouncements(newTeam.getAnnouncements());
                 setUpLayout();
+                team = newTeam;
                 swipeRefresh.setRefreshing(false);
             } else {
-                Toast.makeText(getContext(), "Couldn't find any announcements for this team", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "Couldn't find the team for the announcements", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(getActivity(), MainActivity.class);
                 startActivity(intent);
             }
