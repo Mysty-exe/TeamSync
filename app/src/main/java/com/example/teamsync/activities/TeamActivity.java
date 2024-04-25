@@ -6,6 +6,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuInflater;
@@ -84,7 +85,8 @@ public class TeamActivity extends AppCompatActivity {
         PopupMenu popup = new PopupMenu(TeamActivity.this, v); // Opens up a popup menu
         popup.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.profile) { // Checks if profile button has been pressed
-                startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class));
+                Bundle bundle = ActivityOptions.makeSceneTransitionAnimation(this).toBundle();
+                startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class), bundle);
             } else if (item.getItemId() == R.id.logout) {
                 Database.logoutFragment(); // Logout of account
                 // Switch Activity from Team Activity to Home Page Activity

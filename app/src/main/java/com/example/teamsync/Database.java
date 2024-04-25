@@ -132,7 +132,7 @@ public class Database extends Application {
                     .append("name", account.getFullName())
                     .append("type", "none")
                     .append("teamids", new ArrayList<String>())
-                    .append("messages", account.getMessages())).getAsync(result -> {
+                    .append("messages", new ArrayList<String>())).getAsync(result -> {
                 if (result.isSuccess()) {
                     Log.i("Database", "Successfully inserted the data of the new user.");
                 } else {

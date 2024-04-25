@@ -1,5 +1,6 @@
 package com.example.teamsync.fragments;
 
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.media.metrics.PlaybackErrorEvent;
 import android.os.Bundle;
@@ -101,7 +102,8 @@ public class userTypeFragment extends Fragment {
 
         // Switches Activity from this fragment to Login Activity
         Intent i = new Intent(getActivity(), LoginActivity.class);
-        startActivity(i);
+        Bundle bundle = ActivityOptions.makeSceneTransitionAnimation(getActivity()).toBundle();
+        startActivity(i, bundle);
     }
 
     private void uncheckOtherCards(MaterialCardView cardview) {

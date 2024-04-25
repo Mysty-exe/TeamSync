@@ -1,6 +1,7 @@
 package com.example.teamsync.activities;
 
 import android.annotation.SuppressLint;
+import android.app.ActivityOptions;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -84,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        Log.d("Database", "OnCreate");
         Database.updateTeams(Database.getCurrentAcc());
 
 //        Sets object views by their ids
@@ -174,7 +176,8 @@ public class MainActivity extends AppCompatActivity {
                             .append("email", accountData.get("email"))
                             .append("name", accountData.get("name"))
                             .append("type", accountData.get("type"))
-                            .append("teamids", account.getTeamIds());
+                            .append("teamids", account.getTeamIds())
+                            .append("messages", accountData.get("messages"));
 
                     Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> {
                         if (result1.isSuccess()) {
@@ -218,7 +221,8 @@ public class MainActivity extends AppCompatActivity {
         popup.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.profile) { // Checks if the profile item has been pressed
 //                    Switches activity from MainActivity to UserSettingsActivity
-                startActivity(new Intent(MainActivity.this, UserSettingsActivity.class));
+                Bundle bundle = ActivityOptions.makeSceneTransitionAnimation(this).toBundle();
+                startActivity(new Intent(MainActivity.this, UserSettingsActivity.class), bundle);
             } else if (item.getItemId() == R.id.logout) {
                 Database.logoutFragment(); // Logouts of current account
 //                    Switches activity from MainActivity to HomePage

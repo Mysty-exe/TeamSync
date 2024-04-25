@@ -104,12 +104,13 @@ public class teamFragment extends Fragment {
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {
-            team = Database.getTeamFromDatabase(team.getId());
-            if (team != null) {
-                Database.replaceTeam(team);
-                coachesAdapter.setCoaches(team.getCoaches());
-                playersAdapter.setPlayers(team.getPlayers());
-                parentsAdapter.setParents(team.getParents());
+            Team newTeam = Database.getTeamFromDatabase(team.getId());
+            if (newTeam != null) {
+                Database.replaceTeam(newTeam);
+                coachesAdapter.setCoaches(newTeam.getCoaches());
+                playersAdapter.setPlayers(newTeam.getPlayers());
+                parentsAdapter.setParents(newTeam.getParents());
+                team = newTeam;
                 checkPeople();
                 swipeRefresh.setRefreshing(false);
             } else {

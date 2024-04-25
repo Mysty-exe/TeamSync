@@ -8,22 +8,22 @@
     app:cardCornerRadius="15dp"
     android:layout_marginBottom="10dp">
 
-    <RelativeLayout
-        android:id="@+id/cardLayout"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="150dp"
-        android:background="@mipmap/maroonbg"
+        android:layout_height="wrap_content"
+        android:background="@drawable/team_cardview"
         android:layout_gravity="center"
         android:orientation="horizontal"
-        android:paddingStart="40dp"
-        android:paddingEnd="10dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="10dp">
+        android:paddingStart="20dp"
+        android:paddingEnd="5dp"
+        android:padding="20dp">
 
-        <RelativeLayout
-            android:id="@+id/text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginLeft="10dp"
+            android:layout_weight="20">
 
             <TextView
                 android:id="@+id/teamNameTxt"
@@ -42,7 +42,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
                 android:layout_marginLeft="5dp"
-                android:layout_below="@id/teamNameTxt"
                 android:fontFamily="@font/nunito"
                 android:text="Coach"
                 android:textColor="@color/white"
@@ -50,33 +49,22 @@
                 android:textSize="14sp"
                 tools:ignore="SmallSp" />
 
-        </RelativeLayout>
+        </LinearLayout>
 
         <ImageView
             android:id="@+id/sportImg"
             android:layout_width="125dp"
             android:layout_height="125dp"
-            android:layout_marginLeft="20dp"
-            android:layout_toRightOf="@id/text"/>
+            android:layout_marginEnd="20dp"
+            android:layout_weight="3"
+            android:layout_gravity="center"/>
 
         <ImageView
             android:id="@+id/imgMenu"
-            android:src="@drawable/ic_menu"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"/>
+            android:src="@drawable/ic_menu"/>
 
-        <com.google.android.material.progressindicator.CircularProgressIndicator
-            android:id="@+id/loadingWheel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_alignParentBottom="true"
-            android:indeterminate="true"
-            app:indicatorColor="@color/gold"
-            app:indicatorSize="20dp"
-            android:visibility="gone"/>
-
-    </RelativeLayout>
+    </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

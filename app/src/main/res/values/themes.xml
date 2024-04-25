@@ -8,6 +8,9 @@
         <item name="android:textColorPrimary">@color/maroon</item>
         <item name="android:textColorSecondary">@color/gold</item>
         <item name="colorSurface">@color/gold</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowEnterTransition">@transition/trans_anim</item>
+        <item name="android:windowExitTransition">@transition/trans_anim</item>
     </style>
 
     <style name="TimePicker" parent="@style/ThemeOverlay.MaterialComponents.TimePicker">

@@ -1,6 +1,7 @@
 package com.example.teamsync.activities;
 
 import android.annotation.SuppressLint;
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteCursor;
@@ -152,7 +153,8 @@ public class LoginActivity extends AppCompatActivity {
                                                         }
                                                         // Goes from Login Activity to Main Activity
                                                         Intent i = new Intent(LoginActivity.this, MainActivity.class);
-                                                        startActivity(i);
+                                                        Bundle bundle = ActivityOptions.makeSceneTransitionAnimation(this).toBundle();
+                                                        startActivity(i, bundle);
                                                         finish();
                                                     }
                                                 } else {
@@ -168,7 +170,8 @@ public class LoginActivity extends AppCompatActivity {
                                         Toast.makeText(this, "Couldn't find your account", Toast.LENGTH_SHORT).show();
                                         Log.e("Database", "Error trying to find your account.");
                                         Intent i = new Intent(LoginActivity.this, HomePageActivity.class);
-                                        startActivity(i);
+                                        Bundle bundle = ActivityOptions.makeSceneTransitionAnimation(this).toBundle();
+                                        startActivity(i, bundle);
                                         finish();
                                     }
                                 }

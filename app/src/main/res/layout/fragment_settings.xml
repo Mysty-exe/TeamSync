@@ -9,7 +9,7 @@
 
     <TextView
         android:id="@+id/settingsTxt"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginLeft="10dp"
         android:fontFamily="@font/nunito"
@@ -19,7 +19,8 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:layout_below="@id/settingsTxt">
 
         <RelativeLayout
             android:layout_width="match_parent"

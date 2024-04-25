@@ -30,7 +30,7 @@ import com.example.teamsync.models.Event;
 import java.util.ArrayList;
 
 public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdapter.ViewHolder> {
-    private final ArrayList<Event> events = new ArrayList<>();
+    private ArrayList<Event> events = new ArrayList<>();
     private AlertDialog.Builder builder;
     private final Context context;
 
@@ -40,8 +40,7 @@ public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdap
 
     @SuppressLint("NotifyDataSetChanged")
     public void setEvents(ArrayList<Event> events) {
-        this.events.clear();
-        this.events.addAll(events);
+        this.events = events;
         notifyDataSetChanged();
     }
 
@@ -91,10 +90,7 @@ public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdap
                                 Database.getTeam(Database.getCurrentAcc().getActiveTeam()).setEvents(events, true);
                                 Toast.makeText(context, "Event Deleted", Toast.LENGTH_SHORT).show();
                             });
-                    builder.setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                        }
+                    builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
                     });
                     AlertDialog dialog = builder.create();
                     dialog.show();
