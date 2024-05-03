@@ -10,7 +10,7 @@
         android:id="@+id/loadingScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="visible">
+        android:visibility="gone">
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/loadingWheel"
@@ -18,9 +18,8 @@
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
             android:indeterminate="true"
-            app:indicatorColor="@color/maroon"
-            app:trackThickness="20dp"
-            app:indicatorSize="40dp"/>
+            app:indicatorSize="40dp"
+            app:trackThickness="20dp" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -30,8 +29,8 @@
             android:layout_marginTop="10dp"
             android:textSize="18dp"
             android:fontFamily="casual"
-            android:textColor="@color/maroon"
-            android:text="Loading..."/>
+            android:text="Loading..."
+            style="@style/secondaryText"/>
 
     </RelativeLayout>
 
@@ -39,7 +38,7 @@
         android:id="@+id/mainScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone">
+        android:visibility="visible">
 
         <ImageView
             android:id="@+id/loginLogo"
@@ -56,14 +55,8 @@
             android:layout_below="@+id/loginLogo"
             android:layout_marginTop="70dp"
             android:layout_centerHorizontal="true"
-            app:rippleColor="@color/maroon"
-            android:textColor="@color/gold"
-            app:cornerRadius="10dp"
-            android:textSize="18dp"
-            android:fontFamily="@font/nunito"
-            app:strokeColor="@color/maroon"
             android:text="Sign Up"
-            style="@style/Widget.Material3.Button.OutlinedButton"/>
+            style="@style/homePageButton"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/loginStartBtn"
@@ -72,14 +65,8 @@
             android:layout_below="@+id/signupStartBtn"
             android:layout_marginTop="20dp"
             android:layout_centerHorizontal="true"
-            app:rippleColor="@color/maroon"
-            android:textColor="@color/gold"
-            app:cornerRadius="10dp"
-            android:textSize="18dp"
-            android:fontFamily="@font/nunito"
-            app:strokeColor="@color/maroon"
             android:text="Login"
-            style="@style/Widget.Material3.Button.OutlinedButton"/>
+            style="@style/homePageButton"/>
 
     </RelativeLayout>
 </RelativeLayout>

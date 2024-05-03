@@ -9,15 +9,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/popup"
-        android:backgroundTint="@color/maroon"
         android:padding="20dp">
 
         <ImageView
             android:id="@+id/exitBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:src="@drawable/ic_exit"
-            app:tint="@color/gold" />
+            android:src="@drawable/ic_exit"/>
 
         <TextView
             android:id="@+id/joinChildsTeamTxt"
@@ -27,8 +25,8 @@
             android:textSize="30sp"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="20dp"
-            android:textColor="@color/gold"
-            android:fontFamily="@font/nunito"/>
+            android:fontFamily="@font/nunito"
+            style="@style/secondaryText"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/emailInput"
@@ -40,7 +38,7 @@
             android:layout_marginTop="20dp"
             app:helperText="Enter the email of your child"
             app:errorEnabled="true"
-            style="@style/Widget.App.textField">
+            style="@style/Widget.App.textField.Popup">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/emailInputTxt"
@@ -61,9 +59,9 @@
             android:layout_marginTop="40dp"
             android:text="JOIN TEAM"
             android:layout_centerHorizontal="true"
-            app:backgroundTint="@color/gold"
             app:cornerRadius="5dp"
-            android:textColor="@color/white"/>
+            android:textColor="@color/white"
+            android:theme="@style/secondaryButton"/>
 
     </RelativeLayout>
 

@@ -14,8 +14,8 @@
         android:text="Team Members"
         android:textSize="30dp"
         android:layout_marginBottom="15dp"
-        android:textColor="@color/maroon"
-        android:fontFamily="@font/nunito"/>
+        android:fontFamily="@font/nunito"
+        style="@style/Theme.TeamSync"/>
 
     <RelativeLayout
         android:id="@+id/people"
@@ -42,16 +42,15 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Coaches"
-                        android:textColor="@color/gold"
-                        android:textSize="22dp" />
+                        android:textSize="22dp"
+                        style="@style/Theme.TeamSync"/>
 
                     <View
                         android:id="@+id/coachLine"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_below="@id/coachesTxt"
-                        android:background="@android:color/darker_gray"
-                        android:backgroundTint="@color/gold"/>
+                        style="line"/>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/coachesRecView"
@@ -74,16 +73,15 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Players"
-                        android:textColor="@color/gold"
-                        android:textSize="22dp" />
+                        android:textSize="22dp"
+                        style="@style/Theme.TeamSync"/>
 
                     <View
                         android:id="@+id/playerLine"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_below="@id/playersTxt"
-                        android:background="@android:color/darker_gray"
-                        android:backgroundTint="@color/gold"/>
+                        style="line"/>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/playersRecView"
@@ -106,16 +104,15 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Parents"
-                        android:textColor="@color/gold"
-                        android:textSize="22dp" />
+                        android:textSize="22dp"
+                        style="@style/Theme.TeamSync"/>
 
                     <View
                         android:id="@+id/parentsLine"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_below="@id/parentsTxt"
-                        android:background="@android:color/darker_gray"
-                        android:backgroundTint="@color/gold"/>
+                        style="line"/>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/parentsRecView"

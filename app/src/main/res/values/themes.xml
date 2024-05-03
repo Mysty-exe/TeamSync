@@ -2,22 +2,50 @@
     <!-- Base application theme. -->
     <style name="Theme.TeamSync" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:windowBackground">@mipmap/whitebg</item>
-        <item name="colorPrimary">@color/maroon</item>
-        <item name="colorPrimaryDark">@color/maroon</item>
-        <item name="colorSecondary">@color/gold</item>
-        <item name="android:textColorPrimary">@color/maroon</item>
-        <item name="android:textColorSecondary">@color/gold</item>
-        <item name="colorSurface">@color/gold</item>
+        <item name="colorPrimary">@color/darkMaroon</item>
+        <item name="colorPrimaryDark">@color/darkMaroon</item>
+        <item name="colorSecondary">@color/darkGold</item>
+        <item name="android:textColorPrimary">@color/darkMaroon</item>
+        <item name="android:textColorSecondary">@color/darkGold</item>
+        <item name="colorOnSurface">@color/darkMaroon</item>
+        <item name="colorSurface">@color/darkGold</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowEnterTransition">@transition/trans_anim</item>
         <item name="android:windowExitTransition">@transition/trans_anim</item>
     </style>
 
+    <style name="Theme.AnimatedSplash" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+
+    </style>
+    
+    <style name="Announcement" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">@color/darkMaroon</item>
+    </style>
+
+    <style name="PeopleItem" parent="Widget.MaterialComponents.CardView">
+        <item name="strokeColor">@color/darkMaroon</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="cardCornerRadius">10dp</item>
+    </style>
+
+    <style name="line" parent="">
+        <item name="background">@color/darkMaroon</item>
+    </style>
+
+    <style name="secondaryText" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/darkGold</item>
+        <item name="fontFamily">@font/nunito</item>
+    </style>
+
+    <style name="cardView" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">15dp</item>
+        <item name="checkedIconTint">@color/darkGold</item>
+    </style>
+
     <style name="TimePicker" parent="@style/ThemeOverlay.MaterialComponents.TimePicker">
-        <item name="colorPrimary">@color/maroon</item>
-        <item name="colorSurface">@color/white</item>
-        <item name="colorOnSurface">@color/maroon</item>
-        <item name="colorOnPrimary">@color/gold</item>
+        <item name="colorPrimary">@color/darkGold</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnSurface">@color/white</item>
     </style>
 
     <style name="fragment" parent="">
@@ -31,18 +59,18 @@
 
     <style name="Theme.Login" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <item name="materialThemeOverlay">@style/ThemeOverlay.App.ExposedDropdownMenu</item>
-        <item name="helperTextTextColor">@color/maroon</item>
-        <item name="placeholderTextColor">@color/maroon</item>
-        <item name="counterTextColor">@color/maroon</item>
-        <item name="cursorColor">@color/gold</item>
-        <item name="hintTextColor">@color/maroon</item>
-        <item name="android:textColorHint">@color/maroon</item>
-        <item name="endIconTint">@color/maroon</item>
+        <item name="helperTextTextColor">@color/darkMaroon</item>
+        <item name="placeholderTextColor">@color/darkMaroon</item>
+        <item name="counterTextColor">@color/darkMaroon</item>
+        <item name="cursorColor">@color/darkGold</item>
+        <item name="hintTextColor">@color/darkMaroon</item>
+        <item name="android:textColorHint">@color/darkMaroon</item>
+        <item name="endIconTint">@color/darkMaroon</item>
     </style>
 
     <style name="DialogTheme" parent="Theme.AppCompat.DayNight.Dialog.Alert">
-        <item name="android:background">@color/maroon</item>
-        <item name="android:textColor">@color/gold</item>
+        <item name="android:background">@color/darkMaroon</item>
+        <item name="android:textColor">@color/darkGold</item>
         <item name="android:fontFamily">@font/nunito</item>
         <item name="android:textColorPrimary">@color/white</item>
         <item name="buttonTint">@color/white</item>
@@ -51,57 +79,80 @@
     
     <style name="notFoundImg">
         <item name="android:src">@mipmap/lightnotfound</item>
-        <item name="tint">@color/maroon</item>
+        <item name="tint">@color/darkMaroon</item>
     </style>
     
-    <style name="Theme.AppPopUp" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.AppPopUp" parent="Theme.TeamSync">
+        <item name="android:backgroundTint">@color/darkMaroon</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowCloseOnTouchOutside">false</item>
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 
-    <style name="Theme.AppCloseablePopUp" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.AppCloseablePopUp" parent="Theme.TeamSync">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="backgroundTint">@color/darkGold</item>
     </style>
 
     <style name="Widget.App.textField" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <item name="materialThemeOverlay">@style/ThemeOverlay.App.ExposedDropdownMenu</item>
+        <item name="helperTextTextColor">@color/darkMaroon</item>
+        <item name="boxStrokeColor">@color/darkGold</item>
+        <item name="placeholderTextColor">@color/darkGold</item>
+        <item name="counterTextColor">@color/darkMaroon</item>
+        <item name="cursorColor">@color/darkMaroon</item>
+        <item name="hintTextColor">@color/darkGold</item>
+        <item name="android:textColorHint">@color/darkGold</item>
+    </style>
+
+    <style name="Widget.App.textField.Announcement" parent="Widget.MaterialComponents.TextInputLayout.FilledBox">
+        <item name="colorOnSurface">@color/darkGold</item>
+        <item name="helperTextTextColor">@color/darkMaroon</item>
+        <item name="boxStrokeColor">@color/darkGold</item>
+        <item name="placeholderTextColor">@color/darkMaroon</item>
+        <item name="cursorColor">@color/darkMaroon</item>
+        <item name="hintTextColor">@color/darkMaroon</item>
+        <item name="android:textColorHint">@color/darkMaroon</item>
+    </style>
+
+    <style name="Widget.App.textField.Popup" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.ExposedDropdownMenu</item>
         <item name="helperTextTextColor">@color/white</item>
-        <item name="boxStrokeColor">@color/gold</item>
-        <item name="placeholderTextColor">@color/gold</item>
+        <item name="boxStrokeColor">@color/darkGold</item>
+        <item name="placeholderTextColor">@color/darkGold</item>
         <item name="counterTextColor">@color/white</item>
         <item name="cursorColor">@color/white</item>
-        <item name="hintTextColor">@color/gold</item>
-        <item name="android:textColorHint">@color/gold</item>
+        <item name="hintTextColor">@color/darkGold</item>
+        <item name="android:textColorHint">@color/darkGold</item>
     </style>
 
     <style name="ThemeOverlay.App.textField" parent="">
-        <item name="colorSurface">@color/maroon</item>
+        <item name="colorSurface">@color/darkMaroon</item>
     </style>
 
     <style name="CalenderViewWeekCustomText" parent="android:TextAppearance.DeviceDefault.Small">
-        <item name="android:textColor">@color/gold</item>
+        <item name="android:textColor">@color/darkGold</item>
     </style>
 
     <style name="CalenderViewDateCustomText" parent="android:TextAppearance.DeviceDefault.Small">
-        <item name="android:textColor">@color/maroon</item>
-        <item name="android:weekNumberColor">@color/gold</item>
+        <item name="android:textColor">@color/darkMaroon</item>
+        <item name="android:weekNumberColor">@color/darkGold</item>
     </style>
 
     <style name="Widget.App.ExposedDropdownMenu" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
         <item name="materialThemeOverlay">@style/ThemeOverlay.App.ExposedDropdownMenu</item>
-        <item name="boxStrokeColor">@color/maroon</item>
+        <item name="boxStrokeColor">@color/darkMaroon</item>
         <item name="cursorColor">@color/white</item>
         <item name="helperTextTextColor">@color/white</item>
-        <item name="hintTextColor">@color/gold</item>
-        <item name="android:textColorHint">@color/gold</item>
-        <item name="endIconTint">@color/gold</item>
+        <item name="hintTextColor">@color/darkGold</item>
+        <item name="android:textColorHint">@color/darkGold</item>
+        <item name="endIconTint">@color/darkGold</item>
     </style>
 
     <style name="ThemeOverlay.App.ExposedDropdownMenu" parent="">
-        <item name="colorSurface">@color/maroon</item>
-        <item name="colorOnSurface">@color/maroon</item>
+        <item name="colorSurface">@color/darkMaroon</item>
+        <item name="colorOnSurface">@color/darkMaroon</item>
     </style>
 
     <style name="Widget.App.BottomNavigationView" parent="Widget.MaterialComponents.BottomNavigationView.Colored">
@@ -111,7 +162,7 @@
     <style name="ThemeOverlay.App.BottomNavigationView" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/white</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="backgroundTint">@color/maroon</item>
+        <item name="backgroundTint">@color/darkMaroon</item>
         <item name="itemTextColor">@color/tab_item_color</item>
         <item name="itemIconTint">@color/tab_item_color</item>
     </style>
@@ -121,10 +172,63 @@
     </style>
 
     <style name="RadioButton" parent="Widget.AppCompat.CompoundButton.RadioButton">
-        <item name="colorAccent">@color/maroon</item>
-        <item name="colorPrimaryDark">@color/gold</item>
-        <item name="colorPrimary">@color/gold</item>
-        <item name="colorControlActivated">@color/gold</item>
+        <item name="buttonTint">@color/radiobtn_color_light</item>
+    </style>
+
+    <style name="RadioButton.Text" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:textColor">@color/radiobtn_color_light</item>
+    </style>
+
+    <style name="RadioButton.Popup" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="buttonTint">@color/radiobtn_color_popup_light</item>
+    </style>
+
+    <style name="RadioButton.Popup.Text" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:textColor">@color/radiobtn_color_popup_light</item>
+    </style>
+
+    <style name="homePageButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:textSize">18sp</item>
+        <item name="strokeColor">@color/darkMaroon</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+
+    <style name="announcementButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:textSize">18sp</item>
+        <item name="strokeColor">@color/darkGold</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="secondaryButton" parent="Widget.MaterialComponents.Button">
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:backgroundTint">@color/darkGold</item>
+    </style>
+
+    <style name="loginButton" parent="">
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:backgroundTint">@color/darkGold</item>
+        <item name="spinning_bar_color">@color/white</item>
+    </style>
+
+    <style name="secondaryImage" parent="">
+        <item name="tint">@color/darkGold</item>
+    </style>
+
+    <style name="Announcement.TextField" parent="">
+        <item name="android:background">@drawable/announcement_border</item>
+    </style>
+
+    <style name="Event.Background" parent="">
+        <item name="android:background">@drawable/event_background</item>
+    </style>
+
+    <style name="gradient" parent="">
+        <item name="android:background">@drawable/gradient</item>
     </style>
 
 </resources>

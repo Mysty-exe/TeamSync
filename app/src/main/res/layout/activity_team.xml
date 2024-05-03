@@ -11,7 +11,6 @@
         android:layout_marginTop="30dp"
         android:layout_marginRight="30dp"
         android:contentDescription="@string/profile"
-        android:backgroundTint="@color/maroon"
         app:borderWidth="0dp"
         app:fabSize="mini"
         android:layout_alignParentEnd="true"

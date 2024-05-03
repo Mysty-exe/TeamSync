@@ -13,11 +13,11 @@
         android:id="@+id/teamsTxt"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/maroon"
         android:text="@string/main_name"
         android:textSize="30sp"
         android:textStyle="bold"
-        android:fontFamily="@font/nunito"/>
+        android:fontFamily="@font/nunito"
+        style="@style/Theme.TeamSync"/>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
@@ -42,8 +42,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:contentDescription="@string/profile"
-        android:backgroundTint="@color/maroon"
-        android:tint="@color/maroon"
         app:borderWidth="0dp"
         app:fabSize="mini"
         android:layout_alignParentEnd="true"
@@ -72,22 +70,20 @@
             android:layout_below="@+id/noTeamFoundImg"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="10dp"
-            android:textColor="@color/maroon"
-            android:fontFamily="@font/nunito"
             android:textStyle="bold"
             android:text="@string/no_teams_found"
-            android:textSize="20sp" />
+            android:textSize="20sp"
+            style="@style/secondaryText"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/maroon"
             android:text="@string/create_one_below"
             android:textSize="11sp"
-            android:fontFamily="@font/nunito"
             android:textStyle="bold"
             android:layout_below="@+id/noTeamFoundTxt"
-            android:layout_centerHorizontal="true"/>
+            android:layout_centerHorizontal="true"
+            style="@style/secondaryText"/>
 
     </RelativeLayout>
 
@@ -98,7 +94,6 @@
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
         android:src="@drawable/ic_add"
-        android:backgroundTint="@color/gold"
         app:tint="@color/white"
         app:pressedTranslationZ="0dp"
         app:hoveredFocusedTranslationZ="0dp"

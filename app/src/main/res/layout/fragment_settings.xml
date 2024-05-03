@@ -14,8 +14,8 @@
         android:layout_marginLeft="10dp"
         android:fontFamily="@font/nunito"
         android:text="Settings"
-        android:textColor="@color/maroon"
-        android:textSize="30dp" />
+        android:textSize="30dp"
+        style="@style/Theme.TeamSync"/>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -34,9 +34,9 @@
                 android:layout_marginTop="40dp"
                 android:text="Team Name"
                 android:textSize="18sp"
-                android:textColor="@color/gold"
                 android:focusableInTouchMode="true"
-                android:fontFamily="@font/nunito"/>
+                android:fontFamily="@font/nunito"
+                style="@style/secondaryText"/>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/teamNameInputEdit"
@@ -45,23 +45,17 @@
                 android:layout_below="@+id/nameTxtEdit"
                 android:hint="Name"
                 app:endIconMode="clear_text"
-                android:layout_marginTop="20dp"
-                android:textColorHint="@color/maroon"
+                android:layout_marginTop="10dp"
                 app:counterEnabled="true"
                 app:counterMaxLength="40"
-                app:helperTextTextColor="@color/maroon"
-                app:counterTextColor="@color/maroon"
                 app:helperText="Name of the Team"
                 app:errorEnabled="true"
-                app:cursorColor="@color/maroon"
-                app:hintTextColor="@color/maroon"
                 style="@style/Widget.App.textField">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/teamNameInputTxtEdit"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/maroon"
                     android:inputType="text"
                     android:fontFamily="@font/nunito">
                 </com.google.android.material.textfield.TextInputEditText>
@@ -76,17 +70,16 @@
                 android:text="Age"
                 android:layout_below="@id/teamNameInputEdit"
                 android:textSize="18sp"
-                android:textColor="@color/gold"
                 android:focusableInTouchMode="true"
-                android:fontFamily="@font/nunito"/>
+                android:fontFamily="@font/nunito"
+                style="@style/secondaryText"/>
 
             <RadioGroup
                 android:id="@+id/ageRadioGroupEdit"
                 android:checkedButton="@+id/ageChoiceEdit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@id/ageTxtEdit"
-                style="@style/Widget.Material3.CompoundButton.RadioButton">
+                android:layout_below="@id/ageTxtEdit">
 
                 <RadioButton
                     android:id="@+id/junioursChoiceEdit"
@@ -95,9 +88,9 @@
                     android:fontFamily="@font/nunito"
                     android:text="Juniors"
                     android:textSize="14dp"
-                    android:buttonTint="@color/radiobtn_color"
-                    android:textColor="@color/radiobtn_color"
+                    style="@style/RadioButton.Text"
                     android:theme="@style/RadioButton"/>
+
                 <RadioButton
                     android:id="@+id/senioursChoiceEdit"
                     android:layout_width="match_parent"
@@ -105,8 +98,7 @@
                     android:fontFamily="@font/nunito"
                     android:text="Seniors"
                     android:textSize="14dp"
-                    android:buttonTint="@color/radiobtn_color"
-                    android:textColor="@color/radiobtn_color"
+                    style="@style/RadioButton.Text"
                     android:theme="@style/RadioButton"/>
             </RadioGroup>
 
@@ -118,11 +110,10 @@
                 android:text="Gender"
                 android:layout_below="@id/ageRadioGroupEdit"
                 android:textSize="18sp"
-                android:textColor="@color/gold"
                 android:focusableInTouchMode="true"
                 android:fontFamily="@font/nunito"
-                android:buttonTint="@color/radiobtn_color"
-                android:theme="@style/RadioButton"/>
+                android:theme="@style/RadioButton"
+                style="@style/secondaryText"/>
 
             <RadioGroup
                 android:id="@+id/genderRadioGroupEdit"
@@ -139,8 +130,7 @@
                     android:fontFamily="@font/nunito"
                     android:text="Male"
                     android:textSize="14dp"
-                    android:textColor="@color/radiobtn_color"
-                    android:buttonTint="@color/radiobtn_color"
+                    style="@style/RadioButton.Text"
                     android:theme="@style/RadioButton"/>
                 <RadioButton
                     android:id="@+id/femaleChoiceEdit"
@@ -149,8 +139,7 @@
                     android:fontFamily="@font/nunito"
                     android:text="Female"
                     android:textSize="14dp"
-                    android:textColor="@color/radiobtn_color"
-                    android:buttonTint="@color/radiobtn_color"
+                    style="@style/RadioButton.Text"
                     android:theme="@style/RadioButton"/>
                 <RadioButton
                     android:id="@+id/mixedChoiceEdit"
@@ -159,8 +148,7 @@
                     android:fontFamily="@font/nunito"
                     android:text="Mixed"
                     android:textSize="14dp"
-                    android:textColor="@color/radiobtn_color"
-                    android:buttonTint="@color/radiobtn_color"
+                    style="@style/RadioButton.Text"
                     android:theme="@style/RadioButton"/>
             </RadioGroup>
 
@@ -172,17 +160,16 @@
                 android:text="Allow Players To Post Announcements"
                 android:layout_below="@id/genderRadioGroupEdit"
                 android:textSize="16sp"
-                android:textColor="@color/gold"
                 android:focusableInTouchMode="true"
-                android:fontFamily="@font/nunito"/>
+                android:fontFamily="@font/nunito"
+                style="@style/secondaryText"/>
 
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/announcementSwitch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/announcementTxt"
-                app:thumbTint="#5A1C14"
-                app:trackTint="@color/maroon"/>
+                app:thumbTint="#5A1C14"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/editTeamBtn"
@@ -192,7 +179,6 @@
                 android:layout_marginTop="30dp"
                 android:text="SET CHANGES"
                 android:layout_centerHorizontal="true"
-                app:backgroundTint="@color/gold"
                 android:fontFamily="@font/nunito"
                 android:textColor="@color/white"
                 app:cornerRadius="5dp"

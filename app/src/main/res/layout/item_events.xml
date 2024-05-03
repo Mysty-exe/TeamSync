@@ -13,10 +13,10 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/event_background"
         android:layout_gravity="center"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:padding="10dp"
+        style="@style/Event.Background">
 
         <TextView
             android:id="@+id/eventTxt"
@@ -24,9 +24,9 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/nunito"
             android:text="Team Name"
-            android:textColor="@color/maroon"
             android:textStyle="bold"
-            android:textSize="22sp"/>
+            android:textSize="22sp"
+            style="@style/Theme.TeamSync"/>
 
         <TextView
             android:id="@+id/eventTypeTxt"
@@ -36,9 +36,9 @@
             android:layout_marginLeft="5dp"
             android:fontFamily="@font/nunito"
             android:text="Event Type"
-            android:textColor="@color/maroon"
             android:textStyle="bold"
-            android:textSize="16sp"/>
+            android:textSize="16sp"
+            style="@style/secondaryText"/>
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -53,7 +53,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@drawable/ic_clock"
-                app:tint="@color/gold"/>
+                style="@style/secondaryImage"/>
 
             <TextView
                 android:id="@+id/timeTxt"
@@ -62,10 +62,10 @@
                 android:layout_marginLeft="5dp"
                 android:fontFamily="@font/nunito"
                 android:text="Time"
-                android:textColor="@color/gold"
                 android:textStyle="bold"
                 android:layout_gravity="center"
-                android:textSize="14sp"/>
+                android:textSize="14sp"
+                style="@style/secondaryText"/>
         </LinearLayout>
 
         <TextView
@@ -76,9 +76,9 @@
             android:fontFamily="@font/nunito"
             android:layout_alignParentEnd="true"
             android:layout_alignParentBottom="true"
-            android:textColor="@color/gold"
             android:text="Address"
-            android:textSize="16sp"/>
+            android:textSize="16sp"
+            style="@style/secondaryText"/>
 
         <ImageView
             android:id="@+id/imgMenu"
@@ -86,7 +86,7 @@
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
             android:src="@drawable/ic_menu"
-            app:tint="@color/maroon"/>
+            style="@style/secondaryImage"/>
     </RelativeLayout>
 
 </com.google.android.material.card.MaterialCardView>

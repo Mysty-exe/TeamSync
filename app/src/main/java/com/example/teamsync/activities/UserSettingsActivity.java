@@ -35,15 +35,7 @@ public class UserSettingsActivity extends AppCompatActivity {
 
     TextInputLayout nameInput;
     TextInputEditText nameInputTxt;
-    MaterialButton delAccBtn, setChangesBtn;
-    private AlertDialog.Builder builder;
-
-    private void confirmDialog() {
-        builder = new AlertDialog.Builder(this, R.style.DialogTheme);
-        builder.setCancelable(true);
-        builder.setTitle("Delete Account");
-        builder.setMessage("Are you sure you want to delete this account?");
-    }
+    MaterialButton setChangesBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,7 +45,6 @@ public class UserSettingsActivity extends AppCompatActivity {
         // Set view objects by their ids
         nameInput = findViewById(R.id.nameInput);
         nameInputTxt = findViewById(R.id.nameInputTxt);
-        delAccBtn = findViewById(R.id.delAccBtn);
         setChangesBtn = findViewById(R.id.saveChangesBtn);
         Account account = Database.getCurrentAcc();
         nameInputTxt.setText(account.getFullName()); // Set text view by the account name
@@ -79,7 +70,6 @@ public class UserSettingsActivity extends AppCompatActivity {
         });
 
         // Listeners to see if delete account or set changes buttons have been pressed
-        delAccBtn.setOnClickListener(v -> deleteAccountListener());
         setChangesBtn.setOnClickListener(v -> setChangesListener());
     }
 
@@ -103,38 +93,4 @@ public class UserSettingsActivity extends AppCompatActivity {
         setChangesBtn.setVisibility(View.GONE);
     }
 
-    private void deleteAccountListener() {
-        confirmDialog(); // Opens up confirm dialog
-        builder.setPositiveButton("Confirm",
-                (dialog, which) -> {
-                    deleteUser(); // Delete user
-                    Toast.makeText(UserSettingsActivity.this, "Account Deleted", Toast.LENGTH_SHORT).show();
-                });
-        builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
-        });
-        AlertDialog dialog = builder.create();
-        dialog.show();
-    }
-
-    private void deleteUser() {
-        Functions functionsManager = Database.app.getFunctions(Database.app.currentUser());
-        ArrayList<String> args = new ArrayList<>();
-        functionsManager.callFunctionAsync("deleteUser", args, String.class, result -> {
-            if (result.isSuccess()) {
-                Log.d("Database", "User Deleted Fasho");
-//                Document queryFilter = new Document("email", Database.currentAcc.getEmail());
-//                Database.accountCollection.deleteOne(queryFilter).getAsync(result1 -> {
-//                    if (result1.isSuccess()) {
-//                        Log.i("Database", "User Deleted");
-//                        Database.anonymousLogin();
-//                        Database.clearCurrentAcc();
-//                        startActivity(new Intent(UserSettingsActivity.this, HomePageActivity.class));
-//                        finish();
-//                    }
-//                });
-            } else {
-                Log.e("Database", "Error deleting user, " + result.getError().toString());
-            }
-        });
-    }
 }

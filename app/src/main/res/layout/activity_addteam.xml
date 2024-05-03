@@ -9,15 +9,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/popup"
-        android:backgroundTint="@color/maroon"
         android:padding="20dp">
 
         <ImageView
             android:id="@+id/exitBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:src="@drawable/ic_exit"
-            app:tint="@color/gold" />
+            android:src="@drawable/ic_exit"/>
 
         <TextView
             android:id="@+id/addTeamTxt"
@@ -27,8 +25,8 @@
             android:textSize="40sp"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="20dp"
-            android:textColor="@color/gold"
-            android:fontFamily="@font/nunito"/>
+            android:fontFamily="@font/nunito"
+            style="@style/secondaryText"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/teamNameInput"
@@ -42,7 +40,7 @@
             app:counterMaxLength="40"
             app:helperText="Name of the Team"
             app:errorEnabled="true"
-            style="@style/Widget.App.textField">
+            style="@style/Widget.App.textField.Popup">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/teamNameInputTxt"
@@ -85,9 +83,8 @@
             android:text="Age"
             android:layout_below="@id/sportsDropdown"
             android:textSize="18sp"
-            android:textColor="@color/gold"
             android:focusableInTouchMode="true"
-            android:fontFamily="@font/nunito"/>
+            style="@style/secondaryText"/>
 
         <RadioGroup
             android:id="@+id/ageRadioGroup"
@@ -103,20 +100,19 @@
                 android:layout_height="match_parent"
                 android:fontFamily="@font/nunito"
                 android:text="Juniors"
-                android:textSize="14dp"
-                android:buttonTint="@color/radiobtn_color_popup"
-                android:textColor="@color/radiobtn_color_popup"
-                android:theme="@style/RadioButton"/>
+                android:textSize="14sp"
+                style="@style/RadioButton.Popup.Text"
+                android:theme="@style/RadioButton.Popup"/>
+
             <RadioButton
                 android:id="@+id/senioursChoice"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fontFamily="@font/nunito"
                 android:text="Seniors"
-                android:textSize="14dp"
-                android:buttonTint="@color/radiobtn_color_popup"
-                android:textColor="@color/radiobtn_color_popup"
-                android:theme="@style/RadioButton"/>
+                android:textSize="14sp"
+                style="@style/RadioButton.Popup.Text"
+                android:theme="@style/RadioButton.Popup"/>
         </RadioGroup>
 
         <TextView
@@ -127,9 +123,8 @@
             android:text="Gender"
             android:layout_below="@id/ageRadioGroup"
             android:textSize="18sp"
-            android:textColor="@color/gold"
             android:focusableInTouchMode="true"
-            android:fontFamily="@font/nunito"/>
+            style="@style/secondaryText"/>
 
         <RadioGroup
             android:id="@+id/genderRadioGroup"
@@ -145,43 +140,40 @@
                 android:layout_height="match_parent"
                 android:fontFamily="@font/nunito"
                 android:text="Male"
-                android:textSize="14dp"
-                android:buttonTint="@color/radiobtn_color_popup"
-                android:textColor="@color/radiobtn_color_popup"
-                android:theme="@style/RadioButton"/>
+                android:textSize="14sp"
+                style="@style/RadioButton.Popup.Text"
+                android:theme="@style/RadioButton.Popup"/>
             <RadioButton
                 android:id="@+id/femaleChoice"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fontFamily="@font/nunito"
                 android:text="Female"
-                android:textSize="14dp"
-                android:buttonTint="@color/radiobtn_color_popup"
-                android:textColor="@color/radiobtn_color_popup"
-                android:theme="@style/RadioButton"/>
+                android:textSize="14sp"
+                style="@style/RadioButton.Popup.Text"
+                android:theme="@style/RadioButton.Popup"/>
             <RadioButton
                 android:id="@+id/mixedChoice"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fontFamily="@font/nunito"
                 android:text="Mixed"
-                android:textSize="14dp"
-                android:buttonTint="@color/radiobtn_color_popup"
-                android:textColor="@color/radiobtn_color_popup"
-                android:theme="@style/RadioButton"/>
+                android:textSize="14sp"
+                style="@style/RadioButton.Popup.Text"
+                android:theme="@style/RadioButton.Popup"/>
         </RadioGroup>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/addTeamBtn"
+            android:layout_centerHorizontal="true"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/genderRadioGroup"
             android:layout_marginTop="30dp"
             android:text="CREATE TEAM"
-            android:layout_centerHorizontal="true"
-            app:backgroundTint="@color/gold"
             app:cornerRadius="5dp"
-            android:textColor="@color/white"/>
+            android:textColor="@color/white"
+            android:theme="@style/secondaryButton"/>
 
     </RelativeLayout>
 

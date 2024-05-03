@@ -9,15 +9,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/popup"
-        android:backgroundTint="@color/maroon"
         android:padding="20dp">
 
         <ImageView
             android:id="@+id/exitBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:src="@drawable/ic_exit"
-            app:tint="@color/gold" />
+            android:src="@drawable/ic_exit"/>
 
         <TextView
             android:id="@+id/addEventTxt"
@@ -27,8 +25,8 @@
             android:textSize="40sp"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="20dp"
-            android:textColor="@color/gold"
-            android:fontFamily="@font/nunito"/>
+            android:fontFamily="@font/nunito"
+            style="@style/secondaryText"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/eventNameInput"
@@ -42,7 +40,7 @@
             app:counterMaxLength="40"
             app:helperText="Name of the Event"
             app:errorEnabled="true"
-            style="@style/Widget.App.textField">
+            style="@style/Widget.App.textField.Popup">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/eventNameInputTxt"
@@ -86,7 +84,8 @@
             android:text="Time"
             android:textSize="18sp"
             android:textColor="@color/white"
-            android:fontFamily="@font/nunito"/>
+            android:fontFamily="@font/nunito"
+            style="@style/secondaryText"/>
 
         <TextView
             android:id="@id/timeTxt"
@@ -107,9 +106,9 @@
             android:layout_below="@id/timeHeadingTxt"
             android:layout_toRightOf="@id/timeTxt"
             android:text="SET TIME"
-            app:backgroundTint="@color/gold"
             android:textColor="@color/white"
-            app:cornerRadius="5dp" />
+            app:cornerRadius="5dp"
+            style="@style/secondaryButton"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/addressInput"
@@ -123,7 +122,7 @@
             app:counterEnabled="true"
             app:counterMaxLength="30"
             app:errorEnabled="true"
-            style="@style/Widget.App.textField">
+            style="@style/Widget.App.textField.Popup">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/addressInputTxt"
@@ -148,7 +147,7 @@
             app:counterEnabled="true"
             app:counterMaxLength="250"
             app:errorEnabled="true"
-            style="@style/Widget.App.textField">
+            style="@style/Widget.App.textField.Popup">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:gravity="start"
@@ -171,9 +170,9 @@
             android:layout_marginTop="30dp"
             android:text="ADD EVENT"
             android:layout_centerHorizontal="true"
-            app:backgroundTint="@color/gold"
             android:textColor="@color/white"
-            app:cornerRadius="5dp" />
+            app:cornerRadius="5dp"
+            android:theme="@style/secondaryButton"/>
     </RelativeLayout>
 
 </ScrollView>

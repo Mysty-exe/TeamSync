@@ -7,22 +7,20 @@
         xmlns:tools="http://schemas.android.com/tools"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
         tools:context=".fragments.userTypeFragment">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/coachCard"
             android:layout_width="match_parent"
             android:layout_height="150dp"
-            app:cardCornerRadius="15dp"
             android:checkable="true"
-            app:checkedIconTint="@color/gold">
+            style="@style/cardView">
 
             <RelativeLayout
                 android:id="@+id/coachCardLayout"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/gradient">
+                style="@style/gradient">
 
                 <ImageView
                     android:id="@+id/coachImg"
@@ -38,8 +36,8 @@
                     android:layout_toRightOf="@id/coachImg"
                     android:layout_marginTop="15dp"
                     android:textSize="26sp"
-                    android:textColor="@color/gold"
-                    android:fontFamily="@font/nunito"/>
+                    style="@style/secondaryText"
+                    />
 
                 <TextView
                     android:id="@+id/coachInfo"
@@ -64,15 +62,14 @@
             android:layout_height="150dp"
             android:layout_marginTop="10dp"
             android:layout_below="@id/coachCard"
-            app:cardCornerRadius="15dp"
             android:checkable="true"
-            app:checkedIconTint="@color/gold">
+            style="@style/cardView">
 
             <RelativeLayout
                 android:id="@+id/playerCardLayout"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/gradient">
+                style="@style/gradient">
 
                 <ImageView
                     android:id="@+id/playerImg"
@@ -89,8 +86,7 @@
                     android:layout_toRightOf="@id/playerImg"
                     android:layout_marginTop="15dp"
                     android:textSize="26sp"
-                    android:textColor="@color/gold"
-                    android:fontFamily="@font/nunito"/>
+                    style="@style/secondaryText" />
 
                 <TextView
                     android:id="@+id/playerInfo"
@@ -115,15 +111,14 @@
             android:layout_height="150dp"
             android:layout_below="@id/playerCard"
             android:layout_marginTop="10dp"
-            app:cardCornerRadius="15dp"
             android:checkable="true"
-            app:checkedIconTint="@color/gold">
+            style="@style/cardView">
 
             <RelativeLayout
                 android:id="@+id/parentCardLayout"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/gradient">
+                style="@style/gradient">
 
                 <ImageView
                     android:id="@+id/parentImg"
@@ -140,8 +135,7 @@
                     android:layout_toRightOf="@id/parentImg"
                     android:textSize="26sp"
                     android:layout_marginTop="15dp"
-                    android:textColor="@color/gold"
-                    android:fontFamily="@font/nunito"/>
+                    style="@style/secondaryText"/>
 
                 <TextView
                     android:id="@+id/parentInfo"

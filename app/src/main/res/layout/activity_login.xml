@@ -19,9 +19,9 @@
             android:layout_height="wrap_content"
             android:text="Login"
             android:textSize="36dp"
-            android:textColor="@color/maroon"
             android:fontFamily="@font/nunito"
-            android:layout_centerHorizontal="true"/>
+            android:layout_centerHorizontal="true"
+            style="@style/Theme.TeamSync"/>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/emailLoginInput"
@@ -39,7 +39,6 @@
                 android:id="@+id/emailLoginInputTxt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/maroon"
                 android:inputType="textEmailAddress"
                 android:fontFamily="@font/nunito">
             </com.google.android.material.textfield.TextInputEditText>
@@ -62,7 +61,6 @@
                 android:id="@+id/passwordLoginInputTxt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/maroon"
                 android:inputType="textPassword"
                 android:fontFamily="@font/nunito">
             </com.google.android.material.textfield.TextInputEditText>
@@ -77,14 +75,12 @@
             android:layout_height="wrap_content"
             android:layout_below="@id/passwordLoginInput"
             android:layout_centerHorizontal="true"
-            android:backgroundTint="@color/maroon"
-            app:spinning_bar_color="@color/gold"
             android:textColor="@color/white"
-            android:fontFamily="@font/nunito"
             app:initialCornerAngle="10dp"
             app:finalCornerAngle="20dp"
             android:text="Login"
-            android:elevation="0dp"/>
+            android:elevation="0dp"
+            style="@style/loginButton"/>
 
     </RelativeLayout>
 
