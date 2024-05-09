@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("realm-android")
     id("com.google.gms.google-services")
+    id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
 apply(plugin = "realm-android")
 
@@ -33,6 +34,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
     }
     buildFeatures {
+        buildConfig = true
         viewBinding = true
     }
 }
@@ -51,7 +53,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.10")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.core:core-splashscreen:1.0.1")
-    implementation("com.google.android.material:material:1.11.0")
+    implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.annotation:annotation:1.7.1")
     implementation("io.realm:realm-gradle-plugin:10.17.0")

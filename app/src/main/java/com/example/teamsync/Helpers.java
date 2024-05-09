@@ -168,7 +168,7 @@ public class Helpers {
         Request request = new Request.Builder()
                 .url(url)
                 .post(body)
-                .header("Authorization", "Bearer AAAA_B01DyE:APA91bG0D3FV2iNrj5ad9qKAOnWtju22j3TioPXFlOpJqTRWWH6JWrOSijlZ4dW238o_eytRY8ppiLmSKOtLZSvCFxyToA4E4y-cdYofVdjrKwzQQqQEEtYNASm90CujQN6-hy0SQgan")
+                .header("Authorization", BuildConfig.apiKey)
                 .build();
         client.newCall(request).enqueue(new Callback() {
             @Override
