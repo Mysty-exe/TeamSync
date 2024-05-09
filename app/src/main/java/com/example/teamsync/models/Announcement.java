@@ -1,19 +1,48 @@
 package com.example.teamsync.models;
 
+import android.os.Build;
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import androidx.annotation.NonNull;
+
 import java.util.UUID;
 
-public class Announcement {
+public class Announcement implements Parcelable {
     private final String senderId, time;
-    private String senderName, message, team, edited;
+    private String senderName, message, team, edited, specialAnnouncement;
 
-    public Announcement(String senderId, String senderName, String time, String message, String team, String edited) {
+    public Announcement(String senderId, String senderName, String time, String message, String team, String edited, String specialAnnouncement) {
         this.senderId = senderId;
         this.senderName = senderName;
         this.time = time;
         this.message = message;
         this.team = team;
         this.edited = edited;
+        this.specialAnnouncement = specialAnnouncement;
     }
+
+    protected Announcement(Parcel in) {
+        senderId = in.readString();
+        time = in.readString();
+        senderName = in.readString();
+        message = in.readString();
+        team = in.readString();
+        edited = in.readString();
+        specialAnnouncement = in.readString();
+    }
+
+    public static final Creator<Announcement> CREATOR = new Creator<Announcement>() {
+        @Override
+        public Announcement createFromParcel(Parcel in) {
+            return new Announcement(in);
+        }
+
+        @Override
+        public Announcement[] newArray(int size) {
+            return new Announcement[size];
+        }
+    };
 
     public String getSenderId() {
         return senderId;
@@ -53,5 +82,29 @@ public class Announcement {
 
     public void setEdited(String edited) {
         this.edited = edited;
+    }
+
+    public String isSpecialAnnouncement() {
+        return specialAnnouncement;
+    }
+
+    public void setSpecialAnnouncement(String specialAnnouncement) {
+        this.specialAnnouncement = specialAnnouncement;
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(@NonNull Parcel dest, int flags) {
+        dest.writeString(senderId);
+        dest.writeString(time);
+        dest.writeString(senderName);
+        dest.writeString(message);
+        dest.writeString(team);
+        dest.writeString(edited);
+        dest.writeString(specialAnnouncement);
     }
 }

@@ -6,20 +6,32 @@ import android.util.Log;
 import android.widget.ImageView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.teamsync.Database;
 import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Account;
+import com.example.teamsync.models.Event;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.bson.Document;
+import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 public class JoinChildsTeamActivity extends AppCompatActivity {
 
@@ -81,6 +93,14 @@ public class JoinChildsTeamActivity extends AppCompatActivity {
                     error.set(true);
                 } else {
                     emailInput.setError(null); // Removes any errors
+
+                    for (String childId: Database.currentAcc.getChildren()) {
+                        if (accountData.getObjectId("userId").toString().equals(childId)) {
+                            Toast.makeText(this, "Already a Parent for this account.", Toast.LENGTH_SHORT).show();
+                            break;
+                        }
+                    }
+
                     ArrayList<String> messages = accountData.get("messages", new ArrayList<>());
                     if (!messages.contains(Database.currentAcc.getEmail())) {
                         messages.add(Database.currentAcc.getEmail());
@@ -91,6 +111,8 @@ public class JoinChildsTeamActivity extends AppCompatActivity {
                         // Updates player account in the collection
                         Database.accountCollection.updateOne(queryFilter, Database.getDocumentFromAccount(account)).getAsync(result1 -> {
                             if (result1.isSuccess()) {
+                                sendNotification(account.getFcmToken());
+
                                 Log.i("Database", "Successfully added the message into the players account.");
                                 Toast.makeText(JoinChildsTeamActivity.this, "Sent a Request to this player", Toast.LENGTH_SHORT).show();
                                 finish();
@@ -104,5 +126,23 @@ public class JoinChildsTeamActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    private void sendNotification(String otherUserFCMToken) {
+        try {
+            JSONObject jsonObject = new JSONObject();
+            JSONObject notificationObject = new JSONObject();
+            JSONObject dataObject = new JSONObject();
+
+            notificationObject.put("title", "Parent Request");
+            notificationObject.put("body", Database.currentAcc.getFullName() + " has requested to be your parent.");
+            dataObject.put("type", "main");
+
+            jsonObject.put("notification", notificationObject);
+            jsonObject.put("data", dataObject);
+            jsonObject.put("to", otherUserFCMToken);
+
+            Helpers.callApi(jsonObject);
+        } catch (Exception e) {}
     }
 }

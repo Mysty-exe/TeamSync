@@ -70,7 +70,7 @@ public class EventsRecViewAdapter extends RecyclerView.Adapter<EventsRecViewAdap
         
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, ViewEventActivity.class);
-            intent.putExtra("Event", (Parcelable) events.get(position));
+            intent.putExtra("Event", events.get(position));
             context.startActivity(intent);
         });
         holder.imgMenu.setOnClickListener(v -> {

@@ -125,14 +125,17 @@ public class Database extends Application {
         if (user != null) {
             account.setId(new ObjectId().toString());
             account.setUserId(new ObjectId(user.getId()).toString());
+            account.setFcmToken("");
 
             accountCollection.insertOne(new Document("_id", new ObjectId(account.getId()))
                     .append("userId", new ObjectId(account.getUserId()))
+                    .append("fcmToken", account.getFcmToken())
                     .append("email", account.getEmail())
                     .append("name", account.getFullName())
                     .append("type", "none")
                     .append("teamids", new ArrayList<String>())
-                    .append("messages", new ArrayList<String>())).getAsync(result -> {
+                    .append("messages", new ArrayList<String>())
+                    .append("children", new ArrayList<String>())).getAsync(result -> {
                 if (result.isSuccess()) {
                     Log.i("Database", "Successfully inserted the data of the new user.");
                 } else {
@@ -229,8 +232,27 @@ public class Database extends Application {
         setTeams(teams);
     }
 
+    public static ArrayList<Account> getUsersInTeam(Team team) {
+        ArrayList<Account> accounts = new ArrayList<>();
+
+        for (String coach: team.getCoaches()) {
+            accounts.add(getAccount(coach));
+        }
+
+        for (String player: team.getPlayers()) {
+            accounts.add(getAccount(player));
+
+        }
+
+        for (String parent: team.getParents()) {
+            accounts.add(getAccount(parent));
+        }
+
+        return accounts;
+    }
+
     public static void updateTeams(Account account) {
-        ArrayList<Team> teams = new ArrayList<>();
+        ArrayList<Team> newTeams = new ArrayList<>();
 
         for (String id: account.getTeamIds()) {
             Document queryFilter = new Document("_id", new ObjectId(id));
@@ -239,8 +261,8 @@ public class Database extends Application {
                     Document teamDoc = result.get();
                     if (teamDoc != null) {
                         Team team = setTeamFromDatabase(teamDoc);
-                        teams.add(team); // Adds team to the team list
-                        setTeams(teams);
+                        newTeams.add(team); // Adds team to the team list
+                        setTeams(newTeams);
                     } else {
                         getCurrentAcc().removeTeamId(id);
                         updateAccount(Database.getCurrentAcc());
@@ -250,37 +272,17 @@ public class Database extends Application {
                 }
             });
         }
-
-        RealmResultTask<MongoCursor<Document>> iterator = teamCollection.find(new Document()).iterator();
-        iterator.getAsync(result1 -> {
-            if (result1.isSuccess()) {
-                MongoCursor<Document> results = result1.get(); // Next team document
-
-                if (results != null) {
-                    while (results.hasNext()) {
-                        Document teamData = results.next();
-                        if (account.getTeamIds().contains(teamData.getObjectId("_id").toString())) {
-                            Team team = setTeamFromDatabase(teamData);
-                            teams.add(team); // Adds team to the team list
-                            setTeams(teams);
-                        }
-                    }
-                } else {
-                    Log.e("Database", "Error trying to loop through teams collection");
-                }
-            } else {
-                Log.e("Database", "Error trying to loop through teams collection, " + result1.getError().toString());
-            }
-        });
     }
 
     public static Account setAccountFromDatabase(Document accountData) {
         Account account = new Account(accountData.getString("name"), accountData.getString("email"));
-        account.setType(accountData.getString("type"));
-        account.setUserId(accountData.getObjectId("userId").toString());
         account.setId(accountData.getObjectId("_id").toString());
+        account.setUserId(accountData.getObjectId("userId").toString());
+        account.setFcmToken(accountData.getString("fcmToken"));
+        account.setType(accountData.getString("type"));
         account.setTeamIds(accountData.get("teamids", new ArrayList<>()));
         account.setMessages(accountData.get("messages", new ArrayList<>()));
+        account.setChildren(accountData.get("children", new ArrayList<>()));
         return account;
     }
 
@@ -296,7 +298,7 @@ public class Database extends Application {
         ArrayList<Announcement> teamAnnouncements = new ArrayList<>();
         ArrayList<ArrayList<String>> dataAnnouncements = teamData.get("announcements", new ArrayList<>());
         for (ArrayList<String> a: dataAnnouncements) {
-            teamAnnouncements.add(new Announcement(a.get(0), a.get(1), a.get(2), a.get(3), a.get(4), a.get(5)));
+            teamAnnouncements.add(new Announcement(a.get(0), a.get(1), a.get(2), a.get(3), a.get(4), a.get(5), a.get(6)));
         }
         team.setAnnouncements(teamAnnouncements, false);
 
@@ -316,11 +318,13 @@ public class Database extends Application {
     public static Document getDocumentFromAccount(Account account) {
         return new Document("_id", new ObjectId(account.getId()))
                 .append("userId", new ObjectId(account.getUserId()))
+                .append("fcmToken", account.getFcmToken())
                 .append("email", account.getEmail())
                 .append("name", account.getFullName())
                 .append("type", account.getType())
                 .append("teamids", account.getTeamIds())
-                .append("messages", account.getMessages());
+                .append("messages", account.getMessages())
+                .append("children", account.getChildren());
     }
 
     public static Document getDocumentFromTeam(Team team) {
@@ -333,6 +337,7 @@ public class Database extends Application {
             announcement.add(a.getMessage());
             announcement.add(a.getTeam());
             announcement.add(a.isEdited());
+            announcement.add(a.isSpecialAnnouncement());
             announcements.add(announcement);
         }
 

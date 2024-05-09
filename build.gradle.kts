@@ -10,7 +10,6 @@ buildscript {
     repositories {
         gradlePluginPortal()
         google()
-
         mavenCentral()
     }
     dependencies {

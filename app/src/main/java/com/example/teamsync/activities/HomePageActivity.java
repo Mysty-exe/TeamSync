@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Team;
@@ -112,11 +113,37 @@ public class HomePageActivity extends AppCompatActivity {
                                     }
 
                                     Database.setCurrentAcc(account);
+                                    Helpers.getFCMToken();
 
-//                                    Changes activity from HomePage to MainPage
-                                    Intent i = new Intent(HomePageActivity.this, MainActivity.class);
-                                    startActivity(i);
-                                    finish(); // Closes this activity
+                                    String type = getIntent().getStringExtra("type");
+                                    String teamId = getIntent().getStringExtra("team");
+                                    if (type != null) {;
+                                        Log.d("Database", "Here");
+                                        Database.currentAcc.setActiveTeam(teamId);
+                                        if (type.equals("announcements")) {
+                                            Intent mainIntent = new Intent(this, MainActivity.class);
+                                            mainIntent.setFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                                            startActivity(mainIntent);
+                                            Intent teamIntent = new Intent(this, TeamActivity.class);
+                                            mainIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                            startActivity(teamIntent);
+                                            finish();
+                                        } else if (type.equals("events")) {
+                                            Helpers.updateWholeTeam(this, teamId);
+                                            Intent mainIntent = new Intent(this, MainActivity.class);
+                                            startActivity(mainIntent);
+                                            Intent teamIntent = new Intent(this, TeamActivity.class);
+                                            teamIntent.putExtra("fragment", "events");
+                                            startActivity(teamIntent);
+
+                                            finish();
+                                        }
+                                    } else {
+                                        // Changes activity from HomePage to MainPage
+                                        Intent i = new Intent(HomePageActivity.this, MainActivity.class);
+                                        startActivity(i);
+                                        finish(); // Closes this activity
+                                    }
                                 } else {
                                     Log.e("Database", "Error trying to loop through teams collection, " + result1.getError().toString());
                                 }

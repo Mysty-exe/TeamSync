@@ -1,5 +1,10 @@
 package com.example.teamsync.models;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import androidx.annotation.NonNull;
+
 import com.example.teamsync.Database;
 import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
@@ -8,13 +13,14 @@ import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
 
-public class Team {
+public class Team implements Parcelable {
     private String id = new ObjectId().toString();
     private String joinCode = Helpers.randomString(6);
     private String name, sport, mainCoach, age, gender;
     private boolean postAnnouncements = false;
     private ArrayList<Announcement> announcements = new ArrayList<>();
     private ArrayList<Event> events = new ArrayList<>();
+    private ArrayList<Account> users = new ArrayList<>();
     private ArrayList<String> coaches = new ArrayList<>();
     private ArrayList<String> players = new ArrayList<>();
     private ArrayList<String> parents = new ArrayList<>();
@@ -27,6 +33,35 @@ public class Team {
         this.gender = gender;
         this.coaches.add(mainCoach);
     }
+
+    protected Team(Parcel in) {
+        id = in.readString();
+        joinCode = in.readString();
+        name = in.readString();
+        sport = in.readString();
+        mainCoach = in.readString();
+        age = in.readString();
+        gender = in.readString();
+        postAnnouncements = in.readByte() != 0;
+        announcements = in.createTypedArrayList(Announcement.CREATOR);
+        events = in.createTypedArrayList(Event.CREATOR);
+        users = in.createTypedArrayList(Account.CREATOR);
+        coaches = in.createStringArrayList();
+        players = in.createStringArrayList();
+        parents = in.createStringArrayList();
+    }
+
+    public static final Creator<Team> CREATOR = new Creator<Team>() {
+        @Override
+        public Team createFromParcel(Parcel in) {
+            return new Team(in);
+        }
+
+        @Override
+        public Team[] newArray(int size) {
+            return new Team[size];
+        }
+    };
 
     public String getId() {
         return id;
@@ -140,6 +175,14 @@ public class Team {
         }
     }
 
+    public ArrayList<Account> getUsers() {
+        return users;
+    }
+
+    public void setUsers(ArrayList<Account> users) {
+        this.users = users;
+    }
+
     public ArrayList<String> getCoaches() {
         return coaches;
     }
@@ -154,5 +197,63 @@ public class Team {
 
     public void setPlayers(ArrayList<String> players) {
         this.players = players;
+    }
+
+    public static ArrayList<Team> searchTeams(ArrayList<Team> teams, String search) {
+        ArrayList<Team> resultTeams = new ArrayList<>();
+        for (Team t: teams) {
+            if (t.getName().toLowerCase().contains(search.toLowerCase())) {
+                resultTeams.add(t);
+            }
+        }
+        return resultTeams;
+    }
+
+    public static ArrayList<String> getTeamIds(ArrayList<Team> teams) {
+        ArrayList<String> teamids = new ArrayList<>();
+        for (Team t: teams) {
+            teamids.add(t.getId());
+        }
+
+        return teamids;
+    }
+
+    public String print() {
+        return this.getId() + "\n" +
+                this.getCoach() + "\n" +
+                this.getJoinCode() + "\n" +
+                this.getName() + "\n" +
+                this.getSport() + "\n" +
+                this.getAge() + "\n" +
+                this.getGender() + "\n" +
+                this.getCoaches() + "\n" +
+                this.getPlayers() + "\n" +
+                this.getParents() + "\n" +
+                this.getAnnouncements() + "\n" +
+                this.getEvents() + "\n" +
+                this.getUsers();
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(@NonNull Parcel dest, int flags) {
+        dest.writeString(id);
+        dest.writeString(joinCode);
+        dest.writeString(name);
+        dest.writeString(sport);
+        dest.writeString(mainCoach);
+        dest.writeString(age);
+        dest.writeString(gender);
+        dest.writeByte((byte) (postAnnouncements ? 1 : 0));
+        dest.writeTypedList(announcements);
+        dest.writeTypedList(events);
+        dest.writeTypedList(users);
+        dest.writeStringList(coaches);
+        dest.writeStringList(players);
+        dest.writeStringList(parents);
     }
 }

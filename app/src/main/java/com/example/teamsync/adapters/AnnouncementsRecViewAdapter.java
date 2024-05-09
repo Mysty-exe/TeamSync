@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.net.Uri;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
 import android.view.View;
@@ -18,9 +20,11 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Announcement;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
@@ -56,9 +60,27 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        if (!announcements.get(position).getSenderId().equals(Database.currentAcc.getUserId())) {
+        if (announcements.get(position).isSpecialAnnouncement().equals("False")) {
+            Helpers.getCurrentProfilePicStorageRef(announcements.get(position).getSenderId()).getDownloadUrl()
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            Uri uri = task.getResult();
+                            Helpers.setProfilePic(context, uri, holder.userAvatarImg);
+                        }
+                    });
+
+            if (!announcements.get(position).getSenderId().equals(Database.currentAcc.getUserId())) {
+                holder.imgMenu.setVisibility(View.INVISIBLE);
+            } else {
+                holder.imgMenu.setVisibility(View.VISIBLE);
+            }
+        } else {
+            holder.userAvatarImg.setVisibility(View.GONE);
             holder.imgMenu.setVisibility(View.GONE);
+            holder.personTxt.setTextColor(context.getResources().getColor(R.color.white));
+            holder.announcementLayout.setBackgroundResource(R.drawable.announcement_gradient);
         }
+
         holder.personTxt.setText(announcements.get(position).getSenderName());
         holder.timeTxt.setText(announcements.get(position).getTime());
         holder.announcementTxt.setText(announcements.get(position).getMessage());
@@ -79,14 +101,15 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        private final RelativeLayout updateAnnouncement;
+        private final RelativeLayout announcementLayout, updateAnnouncement;
         private final TextInputEditText announcementInputTxt;
         private final TextView personTxt, timeTxt, editedTxt, announcementTxt;
         private final MaterialButton cancelBtn, updateBtn;
-        private final ImageView imgMenu;
+        private final ImageView userAvatarImg, imgMenu;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            announcementLayout = itemView.findViewById(R.id.announcementLayout);
             updateAnnouncement = itemView.findViewById(R.id.updateAnnouncement);
             announcementInputTxt = itemView.findViewById(R.id.announcementInputTxt);
             cancelBtn = itemView.findViewById(R.id.cancelBtn);
@@ -95,6 +118,7 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
             timeTxt = itemView.findViewById(R.id.timeTxt);
             editedTxt = itemView.findViewById(R.id.editedTxt);
             announcementTxt = itemView.findViewById(R.id.announcementTxt);
+            userAvatarImg = itemView.findViewById(R.id.userAvatar);
             imgMenu = itemView.findViewById(R.id.imgMenu);
         }
     }

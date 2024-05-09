@@ -118,7 +118,7 @@ public class credentialsFragment extends Fragment {
             return;
         }
 
-        Fragment fragment = new userTypeFragment();
+        Fragment fragment = new userAvatarFragment();
         Bundle args = new Bundle();
         args.putParcelable("Account", account);
         fragment.setArguments(args);

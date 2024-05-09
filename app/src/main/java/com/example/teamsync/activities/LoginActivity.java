@@ -14,6 +14,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Announcement;
@@ -100,6 +101,7 @@ public class LoginActivity extends AppCompatActivity {
                             // Sets up an account object
                             Account account = Database.setAccountFromDatabase(accountData);
                             Database.setCurrentAcc(account);
+                            Helpers.getFCMToken();
 
                             // Switch from Login Activity to Main Activity
                             Intent i = new Intent(LoginActivity.this, MainActivity.class);
@@ -134,6 +136,7 @@ public class LoginActivity extends AppCompatActivity {
                                     if (accountData != null) {
                                         Account account = Database.setAccountFromDatabase(accountData); // Gets account object from document
                                         Database.setCurrentAcc(account);
+                                        Helpers.getFCMToken();
 
                                         // Loops through teams in team collections
                                         ArrayList<Team> teams = new ArrayList<>();
@@ -162,7 +165,7 @@ public class LoginActivity extends AppCompatActivity {
                                                 }
                                             } else {
                                                 Log.e("Database", "Error looping through teams in collection, " + result1.getError().toString());
-                                                loginBtn.stopAnimation();
+                                                loginBtn.revertAnimation();
                                                 loginBtn.setText("Login");
                                             }
                                         });
@@ -178,14 +181,14 @@ public class LoginActivity extends AppCompatActivity {
                             });
                         } else {
                             Log.e("Database", "Error logging in to account,  "+ it.getError().toString());
-                            loginBtn.stopAnimation();
+                            loginBtn.revertAnimation();
                             loginBtn.setText("Login");
                         }
                     });
                 } else {
                     emailTxt.setError("Wrong Email or Password");
                     passwordTxt.setError("Wrong Email or Password");
-                    loginBtn.stopAnimation();
+                    loginBtn.revertAnimation();
                     loginBtn.setText("Login");
                 }
             }

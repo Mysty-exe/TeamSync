@@ -1,10 +1,13 @@
 package com.example.teamsync.activities;
 
 import android.annotation.SuppressLint;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
@@ -16,7 +19,10 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.EventBroadcast;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
+import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
 import com.google.android.material.button.MaterialButton;
@@ -26,6 +32,7 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
 import org.bson.types.ObjectId;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -39,6 +46,9 @@ public class AddEventActivity extends AppCompatActivity {
     private AutoCompleteTextView eventsChoice;
     private TextInputEditText eventNameInputTxt, addressInputTxt, notesInputTxt;
     private TextView timeHeaderTxt, timeTxt;
+    private Date currentTime;
+    private Date chosenTime;
+    private int year, month, day;
 
     @SuppressLint({"DefaultLocale", "SetTextI18n", "Deprecated"})
     @Override
@@ -48,8 +58,14 @@ public class AddEventActivity extends AppCompatActivity {
 
 //        Get Date from Event Fragment
         Intent intent = getIntent();
-        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
-        String date = intent.getStringExtra("Date");
+        Helpers.getTeamLocalData();
+        team = Helpers.getTeamLocalData();
+        team.setEvents(Helpers.getEventsLocalData(), false);
+        team.setUsers(Helpers.getUsersLocalData());
+        Bundle data = intent.getExtras();
+        year = data.getInt("year") - 1900;
+        month = data.getInt("month");
+        day = data.getInt("day");
 
 //        Change the size of the window
         DisplayMetrics dm = new DisplayMetrics();
@@ -88,7 +104,7 @@ public class AddEventActivity extends AppCompatActivity {
 
 //        Listener that's listening to when you press the set time button
         setTimeBtn.setOnClickListener(v -> {
-            Date currentTime = Calendar.getInstance().getTime(); // Gets current time
+            currentTime = Calendar.getInstance().getTime(); // Gets current time
             MaterialTimePicker materialTimePicker = new MaterialTimePicker.Builder() // Opens up Time Picker
                     .setTimeFormat(TimeFormat.CLOCK_12H)
                     .setHour(currentTime.getHours())
@@ -101,14 +117,15 @@ public class AddEventActivity extends AppCompatActivity {
 //            Listener to see if you pressed okay in the time picker
             materialTimePicker.addOnPositiveButtonClickListener(v1 -> {
                 Calendar calendar = Calendar.getInstance();
-                String currentDate = DateFormat.format("MMMM dd, yyyy", calendar).toString(); // Formats current date
-                Date currentTime1 = Calendar.getInstance().getTime();
-                Date chosenTime = new Date();
+                chosenTime = new Date();
                 int hourOfDay = materialTimePicker.getHour();
                 int minute = materialTimePicker.getMinute();
+                chosenTime.setYear(year);
+                chosenTime.setMonth(month);
+                chosenTime.setDate(day);
                 chosenTime.setHours(hourOfDay);
                 chosenTime.setMinutes(minute);
-                if (currentDate.equals(date) && chosenTime.before(currentTime1)) { // Checks if you chose a date in the past
+                if (chosenTime.before(currentTime)) { // Checks if you chose a date in the past
                     Toast.makeText(AddEventActivity.this, "Can't Create an Event in the Past", Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -161,13 +178,49 @@ public class AddEventActivity extends AppCompatActivity {
 //            Checks if you made an error with either the name, type, time, or address
             if (!error) {
 //                Creates event object and adds it
-                Event event = new Event(new ObjectId().toString(), date, eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim(), notesInputTxt.getText().toString().trim(), "");
+                Event event = new Event(new ObjectId().toString(), DateFormat.format("MMMM dd, yyyy", chosenTime).toString(), eventNameInputTxt.getText().toString().trim(), eventsChoice.getText().toString().trim(), timeTxt.getText().toString(), addressInputTxt.getText().toString().trim(), notesInputTxt.getText().toString().trim(), "");
                 event.setAttendance("0/" + team.getParents().size());
                 ArrayList<Event> events = Event.editEvent(team.getEvents(), event);
                 team.setEvents(events, true);
+                Helpers.getLocalData(this);
+                Helpers.updateLocalTeamData(team);
+                Helpers.updateLocalEventsData(team.getEvents());
                 Toast.makeText(AddEventActivity.this, "Event Added", Toast.LENGTH_SHORT).show();
+
+                for (Account user: team.getUsers()) {
+                    sendNotifications(event, user.getFcmToken());
+                }
+
+                Intent broadcastIntent = new Intent(this, EventBroadcast.class);
+                broadcastIntent.setAction("action.string");
+                broadcastIntent.putExtra("newEvent", event);
+                broadcastIntent.putExtra("team", Database.getCurrentAcc().getActiveTeam());
+                PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, broadcastIntent, PendingIntent.FLAG_IMMUTABLE);
+                AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
+                Log.d("Database", chosenTime.toString() + ", " + currentTime.toString());
+                alarmManager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + (chosenTime.getTime() - currentTime.getTime()), pendingIntent);
+
                 finish();
             }
         });
+    }
+
+    private void sendNotifications(Event event, String otherUserFCMToken) {
+        try {
+            JSONObject jsonObject = new JSONObject();
+            JSONObject notificationObject = new JSONObject();
+            JSONObject dataObject = new JSONObject();
+
+            notificationObject.put("title", "Event posted.");
+            notificationObject.put("body", Database.getCurrentAcc().getFullName() + " has posted an event for " + event.getTime() + " on " + event.getDate() + ".");
+            dataObject.put("type", "event");
+            dataObject.put("team", Database.getCurrentAcc().getActiveTeam());
+
+            jsonObject.put("notification", notificationObject);
+            jsonObject.put("data", dataObject);
+            jsonObject.put("to", otherUserFCMToken);
+
+            Helpers.callApi(jsonObject);
+        } catch (Exception e) {}
     }
 }

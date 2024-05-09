@@ -3,17 +3,17 @@ package com.example.teamsync.activities;
 import android.annotation.SuppressLint;
 import android.app.ActivityOptions;
 import android.app.AlertDialog;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.content.Intent;
-import android.os.Build;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.RelativeLayout;
 
@@ -25,14 +25,19 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.adapters.TeamsRecViewAdapter;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Team;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.bson.Document;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -45,7 +50,9 @@ public class MainActivity extends AppCompatActivity {
     private final TeamsRecViewAdapter adapter = new TeamsRecViewAdapter(this);
     private final Handler handler = new Handler();
     private AlertDialog.Builder builder;
-    SwipeRefreshLayout swipeRefreshLayout;
+    private SwipeRefreshLayout swipeRefreshLayout;
+    private TextInputEditText searchResults;
+    private ImageView profileImg;
 
     private void confirmParentDialog(String email) {
 //        Dialog popup that asks if an email is your parents
@@ -66,6 +73,9 @@ public class MainActivity extends AppCompatActivity {
                             Document accountData = result.get(); // Sets accountData to the result of the function
                             Account account = Database.setAccountFromDatabase(accountData);
                             account.setTeamIds(Database.currentAcc.getTeamIds());
+                            List<String> children = account.getChildren();
+                            children.add(Database.currentAcc.getUserId());
+                            account.setChildren(children);
                             Database.updateAccount(account);
 
                             for (Team t: Database.teams) {
@@ -94,11 +104,12 @@ public class MainActivity extends AppCompatActivity {
 //        Sets object views by their ids
         RecyclerView teamsRecView = findViewById(R.id.teamsRecView);
         FloatingActionButton addFab = findViewById(R.id.addFab);
-        FloatingActionButton profileFab = findViewById(R.id.profileFab);
+        profileImg = findViewById(R.id.profileFab);
         swipeRefreshLayout = findViewById(R.id.swipeRefresh);
+        searchResults = findViewById(R.id.searchResults);
 
 //        Sets adapter for the teams
-        adapter.setTeamIds(Database.getCurrentAcc().getTeamIds());
+        adapter.setTeamIds(getResults(searchResults.getText().toString()));
         teamsRecView.setAdapter(adapter);
         teamsRecView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -106,14 +117,23 @@ public class MainActivity extends AppCompatActivity {
         ItemTouchHelper itemTouchHelper = new ItemTouchHelper(simpleCallback);
         itemTouchHelper.attachToRecyclerView(teamsRecView);
 
+        searchWatcher();
         checkTeams();
         checkMessages();
+
+        Helpers.getCurrentProfilePicStorageRef(Database.getCurrentAcc().getUserId()).getDownloadUrl()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Uri uri = task.getResult();
+                        Helpers.setProfilePic(this, uri, profileImg);
+                    }
+                });
 
 //        Listener to see if the add button has been pressed
         addFab.setOnClickListener(v -> addTeamListener());
 
 //        Listener to see if the profile button has been pressed
-        profileFab.setOnClickListener(this::profileListener);
+        profileImg.setOnClickListener(this::profileListener);
         swipeRefreshLayout.setOnRefreshListener(this::refreshLayout);
 
         handler.post(runnable);
@@ -138,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        adapter.setTeamIds(Database.getCurrentAcc().getTeamIds()); // Resets team ids in case something changed
+        adapter.setTeamIds(getResults(searchResults.getText().toString())); // Resets team ids in case something changed
         checkTeams();
     }
 
@@ -147,6 +167,24 @@ public class MainActivity extends AppCompatActivity {
     public void onBackPressed () {
     }
 
+    private void searchWatcher() {
+        searchResults.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                adapter.setTeamIds(getResults(s.toString()));
+            }
+        });
+    }
+
+
     private final Runnable runnable = new Runnable() {
         @Override
         public void run() {
@@ -154,6 +192,14 @@ public class MainActivity extends AppCompatActivity {
             handler.postDelayed(runnable, 100);
         }
     };
+
+    private ArrayList<String> getResults(String search) {
+        if (search.isEmpty()) {
+            return (ArrayList<String>) Database.getCurrentAcc().getTeamIds();
+        }
+        ArrayList<Team> searchTeams = Team.searchTeams(Database.getTeams(), search);
+        return Team.getTeamIds(searchTeams);
+    }
 
     public void addTeam(Team team) {
         // Gets the list of teams from the database
@@ -176,11 +222,13 @@ public class MainActivity extends AppCompatActivity {
                 if (accountData != null) {
                     Document updatedDoc = new Document("_id", accountData.get("_id"))
                             .append("userId", accountData.get("userId"))
+                            .append("fcmToken", accountData.get("fcmToken"))
                             .append("email", accountData.get("email"))
                             .append("name", accountData.get("name"))
                             .append("type", accountData.get("type"))
                             .append("teamids", account.getTeamIds())
-                            .append("messages", accountData.get("messages"));
+                            .append("messages", accountData.get("messages"))
+                            .append("children", accountData.get("children"));
 
                     Database.accountCollection.updateOne(queryFilter, updatedDoc).getAsync(result1 -> {
                         if (result1.isSuccess()) {
@@ -227,6 +275,7 @@ public class MainActivity extends AppCompatActivity {
                 Bundle bundle = ActivityOptions.makeSceneTransitionAnimation(this).toBundle();
                 startActivity(new Intent(MainActivity.this, UserSettingsActivity.class), bundle);
             } else if (item.getItemId() == R.id.logout) {
+                FirebaseMessaging.getInstance().deleteToken();
                 Database.logoutFragment(); // Logouts of current account
 //                    Switches activity from MainActivity to HomePage
                 startActivity(new Intent(MainActivity.this, HomePageActivity.class));
@@ -244,6 +293,14 @@ public class MainActivity extends AppCompatActivity {
             Account account = Database.getAccount(Database.getCurrentAcc().getUserId());
             ArrayList<Team> teams = new ArrayList<>();
 
+            Helpers.getCurrentProfilePicStorageRef(Database.getCurrentAcc().getUserId()).getDownloadUrl()
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            Uri uri = task.getResult();
+                            Helpers.setProfilePic(this, uri, profileImg);
+                        }
+                    });
+
             RealmResultTask<MongoCursor<Document>> iterator = Database.teamCollection.find(new Document()).iterator();
             iterator.getAsync(result1 -> {
                 if (result1.isSuccess()) {
@@ -259,7 +316,7 @@ public class MainActivity extends AppCompatActivity {
 
                     Database.setCurrentAcc(account);
                     checkMessages();
-                    adapter.setTeamIds(account.getTeamIds());
+                    adapter.setTeamIds(getResults(searchResults.getText().toString()));
                     swipeRefreshLayout.setRefreshing(false);
                 } else {
                     Log.e("Database", "Error trying to loop through teams collection, " + result1.getError().toString());

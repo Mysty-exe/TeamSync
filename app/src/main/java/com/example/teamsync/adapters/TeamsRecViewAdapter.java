@@ -23,6 +23,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Team;
 import com.example.teamsync.activities.TeamActivity;
@@ -79,6 +80,15 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
             handler.post(() -> {
                 holder.loadingWheel.setVisibility(View.VISIBLE);
             });
+
+            Helpers.getLocalData(context);
+            Team team = Database.getTeam(teams.get(position));
+            assert team != null;
+            Helpers.updateLocalTeamData(team);
+            Helpers.updateLocalAnnouncementsData(team.getAnnouncements());
+            Helpers.updateLocalEventsData(team.getEvents());
+            Helpers.updateLocalPeopleData(Database.getUsersInTeam(team));
+
             Intent intent = new Intent(context, TeamActivity.class);
             intent.putExtra("Team", teams.get(position));
             Database.getCurrentAcc().setActiveTeam(teams.get(position));
@@ -88,7 +98,9 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
 
         Team team = Database.getTeam(teams.get(position));
         if (team != null) {
+            String numOfPlayers = team.getPlayers().size() + " Players";
             holder.txtTeam.setText(team.getName());
+            holder.txtNumOfPlayers.setText(numOfPlayers);
             holder.txtCoach.setText(Database.getAccount(team.getCoach()).getFullName());
             holder.imgSport.setImageResource(team.getImage());
             holder.loadingWheel.setVisibility(View.GONE);
@@ -106,7 +118,7 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         private final CircularProgressIndicator loadingWheel;
-        private final TextView txtTeam, txtCoach;
+        private final TextView txtTeam, txtCoach, txtNumOfPlayers;
         private final ImageView imgSport, imgMenu;
 
         public ViewHolder(@NonNull View itemView) {
@@ -114,6 +126,7 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
             RecyclerView recyclerView = itemView.findViewById(R.id.teamsRecView);
             txtTeam = itemView.findViewById(R.id.teamNameTxt);
             txtCoach = itemView.findViewById(R.id.coachTxt);
+            txtNumOfPlayers = itemView.findViewById(R.id.numOfPplTxt);
             imgSport = itemView.findViewById(R.id.sportImg);
             imgMenu = itemView.findViewById(R.id.imgMenu);
             loadingWheel = itemView.findViewById(R.id.loadingWheel);

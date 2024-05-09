@@ -3,6 +3,8 @@ package com.example.teamsync.adapters;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.net.Uri;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
 import android.view.View;
@@ -15,15 +17,15 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
-import com.example.teamsync.activities.HomePageActivity;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Team;
 
 import java.util.ArrayList;
 
 public class CoachesRecViewAdapter extends RecyclerView.Adapter<CoachesRecViewAdapter.ViewHolder> {
-    private RecyclerView recyclerView;
+    private ArrayList<Account> users;
     private ArrayList<String> coaches = new ArrayList<>();
     private AlertDialog.Builder builder;
     private Context context;
@@ -35,8 +37,17 @@ public class CoachesRecViewAdapter extends RecyclerView.Adapter<CoachesRecViewAd
         notifyDataSetChanged();
     }
 
-    public CoachesRecViewAdapter(Context context) {
+    public CoachesRecViewAdapter(Context context, ArrayList<Account> users) {
         this.context = context;
+        this.users = users;
+    }
+
+    public ArrayList<Account> getUsers() {
+        return users;
+    }
+
+    public void setUsers(ArrayList<Account> users) {
+        this.users = users;
     }
 
     @NonNull
@@ -48,11 +59,24 @@ public class CoachesRecViewAdapter extends RecyclerView.Adapter<CoachesRecViewAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.personTxt.setText(Database.getAccount(coaches.get(position)).getFullName());
+        for (Account user: users) {
+            if (user.getUserId().equals(coaches.get(position))) {
+                holder.personTxt.setText(user.getFullName());
+
+                Helpers.getCurrentProfilePicStorageRef(user.getUserId()).getDownloadUrl()
+                        .addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                Uri uri = task.getResult();
+                                Helpers.setProfilePic(context, uri, holder.userAvatarImg);
+                            }
+                        });
+                break;
+            }
+        }
 
         Team team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
         assert team != null;
-        if (coaches.get(holder.getAdapterPosition()).equals(team.getCoach()) && !Database.currentAcc.getUserId().equals(coaches.get(position))) {
+        if (Database.currentAcc.getType().equals("Coach") && coaches.get(holder.getAdapterPosition()).equals(team.getCoach()) && !Database.currentAcc.getUserId().equals(coaches.get(position))) {
             holder.imgMenu.setVisibility(View.VISIBLE);
         } else {
             holder.imgMenu.setVisibility(View.GONE);
@@ -69,14 +93,15 @@ public class CoachesRecViewAdapter extends RecyclerView.Adapter<CoachesRecViewAd
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        private ImageView imgMenu;
+        private ImageView userAvatarImg, imgMenu;
         private TextView personTxt;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             imgMenu = itemView.findViewById(R.id.imgMenu);
-            recyclerView = itemView.findViewById(R.id.coachesRecView);
+            RecyclerView recyclerView = itemView.findViewById(R.id.coachesRecView);
             personTxt = itemView.findViewById(R.id.personTxt);
+            userAvatarImg = itemView.findViewById(R.id.userAvatar);
         }
     }
 

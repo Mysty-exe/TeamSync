@@ -14,12 +14,18 @@ import android.widget.Toast;
 import androidx.fragment.app.Fragment;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
+import com.example.teamsync.models.Account;
+import com.example.teamsync.models.Announcement;
+import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.ArrayList;
 
 public class settingsFragment extends Fragment {
     View view;
@@ -28,12 +34,19 @@ public class settingsFragment extends Fragment {
     private RadioGroup genderGroup;
     private MaterialButton editTeamBtn;
     private SwitchMaterial announcementSwitch;
+    private Team team;
+    private ArrayList<Announcement> announcements;
+    private ArrayList<Event> events;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         view = inflater.inflate(R.layout.fragment_settings, container, false);
-        Team team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Gets team object from Database list
+        team = Helpers.getTeamLocalData(); // Sets team based on team in Database list
+        announcements = Helpers.getAnnouncementsLocalData();
+        events = Helpers.getEventsLocalData();
+        team.setAnnouncements(announcements, false);
+        team.setEvents(events, false);
 
         // Sets view objects by their ids
         teamNameTxt = view.findViewById(R.id.teamNameInputTxtEdit);
@@ -135,6 +148,9 @@ public class settingsFragment extends Fragment {
         team.setPostAnnouncements(announcementSwitch.isChecked());
         editTeamBtn.setVisibility(View.GONE);
         Database.updateTeam(team);
+
+        Helpers.getLocalData(getContext());
+        Helpers.updateLocalTeamData(team);
 
         Toast.makeText(getContext(), "Changes Saved", Toast.LENGTH_SHORT).show();
     }

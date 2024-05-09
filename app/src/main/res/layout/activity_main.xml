@@ -19,11 +19,33 @@
         android:fontFamily="@font/nunito"
         style="@style/Theme.TeamSync"/>
 
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/searchBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/teamsTxt"
+        android:layout_marginTop="15dp"
+        app:startIconDrawable="@drawable/ic_search"
+        app:startIconContentDescription="Search"
+        android:hint="Search..."
+        style="@style/SearchBar">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/searchResults"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/nunito"
+            android:inputType="text"
+            />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/teamsTxt"
+        android:layout_below="@id/searchBar"
         android:layout_above="@id/addFab"
         android:layout_marginTop="20dp"
         android:layout_marginBottom="10dp">
@@ -37,17 +59,13 @@
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <ImageView
         android:id="@+id/profileFab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/profile"
-        app:borderWidth="0dp"
-        app:fabSize="mini"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_alignParentEnd="true"
-        app:elevation="0dp"
-        app:pressedTranslationZ="0dp"
-        app:hoveredFocusedTranslationZ="0dp"/>
+        android:src="@mipmap/user"
+        android:contentDescription="@string/profile"/>
 
     <RelativeLayout
         android:id="@+id/notFoundGroup"

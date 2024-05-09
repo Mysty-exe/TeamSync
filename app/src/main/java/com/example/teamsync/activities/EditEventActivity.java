@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
@@ -38,7 +39,9 @@ public class EditEventActivity extends AppCompatActivity {
 
 //        Gets event object from the event fragment
         Intent intent = getIntent();
-        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam());
+        Helpers.getLocalData(this);
+        team = Helpers.getTeamLocalData();
+        team.setEvents(Helpers.getEventsLocalData(), false);
         Event event = intent.getParcelableExtra("Event");
 
 //        Resizes the window
@@ -110,6 +113,7 @@ public class EditEventActivity extends AppCompatActivity {
             event.setNotes(Objects.requireNonNull(notesInputTxt.getText()).toString().trim());
             ArrayList<Event> events = Event.editEvent(team.getEvents(), event);
             team.setEvents(events, true);
+            Helpers.updateLocalEventsData(team.getEvents());
             Toast.makeText(EditEventActivity.this, "Event Edited", Toast.LENGTH_SHORT).show();
             finish();
         }

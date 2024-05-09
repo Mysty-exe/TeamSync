@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -22,15 +23,29 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.AddEventActivity;
 import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.adapters.EventsRecViewAdapter;
+import com.example.teamsync.models.Announcement;
 import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Calendar;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 public class eventsFragment extends Fragment {
 
@@ -40,16 +55,26 @@ public class eventsFragment extends Fragment {
     private TextView dateTxt, numEventsTxt;
     private SwipeRefreshLayout refreshLayout;
     private final Handler handler = new Handler();
-    private Team team;
     String currentCalDate;
-
+    private Team team;
+    private ArrayList<Announcement> announcements;
+    private ArrayList<Event> events;
+    private int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+    private int currentMonth = Calendar.getInstance().get(Calendar.MONTH);
+    private int currentDay = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
 
     @SuppressLint("SetTextI18n")
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         view = inflater.inflate(R.layout.fragment_events, container, false);
-        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Gets team from Database list
+
+        Helpers.getLocalData(getContext());
+        team = Helpers.getTeamLocalData(); // Sets team based on team in Database list
+        announcements = Helpers.getAnnouncementsLocalData();
+        events = Helpers.getEventsLocalData();
+        team.setAnnouncements(announcements, false);
+        team.setEvents(events, false);
 
         // Gets calender objects
         Calendar calTd = Calendar.getInstance();
@@ -95,13 +120,19 @@ public class eventsFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Updates team
+        Helpers.getLocalData(getContext());
+        team = Helpers.getTeamLocalData(); // Updates team
+        Helpers.updateLocalTeamData(team);
+        Helpers.updateLocalEventsData(team.getEvents());
         assert team != null;
         updateRecycler(team);
     }
 
     private void calenderListener(Calendar calTd, Calendar calDate, int year, int month, int dayOfMonth) {
         // Set date text based on date chosen
+        currentYear = year;
+        currentMonth = month;
+        currentDay = dayOfMonth;
         calDate.set(year, month, dayOfMonth);
         currentCalDate = DateFormat.format("MMMM dd, yyyy", calDate).toString();
 
@@ -136,7 +167,9 @@ public class eventsFragment extends Fragment {
 
         // Switches fragment to Add Event Activity and adds date as an argument
         Intent intent = new Intent(getActivity(), AddEventActivity.class);
-        intent.putExtra("Date", currentCalDate);
+        intent.putExtra("year", currentYear);
+        intent.putExtra("month", currentMonth);
+        intent.putExtra("day", currentDay);
         startActivity(intent);
     }
 
@@ -172,6 +205,10 @@ public class eventsFragment extends Fragment {
                 Database.replaceTeam(newTeam);
                 adapter.setEvents(Event.getEventsForDay(newTeam.getEvents(), currentCalDate));
                 team = newTeam;
+                Helpers.getLocalData(getContext());
+                Helpers.updateLocalTeamData(team);
+                Helpers.updateLocalEventsData(team.getEvents());
+
                 refreshLayout.setRefreshing(false);
             } else {
                 Toast.makeText(getContext(), "Couldn't find any events for this team", Toast.LENGTH_SHORT).show();

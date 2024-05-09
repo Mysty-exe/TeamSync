@@ -18,16 +18,14 @@ public class Account implements Parcelable {
     @PrimaryKey
     private String id;
     private String userId;
+    private String fcmToken;
     private String fullName;
     private String email;
     private String activeTeam;
     private String type;
     private List<String> teamIds = new ArrayList<>();
     private List<String> messages = new ArrayList<>();
-
-    public Account() {
-
-    }
+    private List<String> children = new ArrayList<>();
 
     public Account(String name, String email) {
         this.fullName = name;
@@ -38,12 +36,14 @@ public class Account implements Parcelable {
     protected Account(Parcel in) {
         id = in.readString();
         userId = in.readString();
+        fcmToken = in.readString();
         fullName = in.readString();
         email = in.readString();
         activeTeam = in.readString();
         type = in.readString();
         teamIds = in.createStringArrayList();
         messages = in.createStringArrayList();
+        children = in.createStringArrayList();
     }
 
     public static final Creator<Account> CREATOR = new Creator<Account>() {
@@ -72,6 +72,14 @@ public class Account implements Parcelable {
 
     public void setUserId(String userId) {
         this.userId = userId;
+    }
+
+    public String getFcmToken() {
+        return fcmToken;
+    }
+
+    public void setFcmToken(String fcmToken) {
+        this.fcmToken = fcmToken;
     }
 
     public String getFullName() {
@@ -128,6 +136,26 @@ public class Account implements Parcelable {
         this.messages = messagess;
     }
 
+    public List<String> getChildren() {
+        return children;
+    }
+
+    public void setChildren(List<String> children) {
+        this.children = children;
+    }
+
+    public String print() {
+        return this.getId() + "\n" +
+                this.getUserId() + "\n" +
+                this.getFcmToken() + "\n" +
+                this.getFullName() + "\n" +
+                this.getEmail() + "\n" +
+                this.getActiveTeam() + "\n" +
+                this.getTeamIds() + "\n" +
+                this.getMessages() + "\n" +
+                this.getChildren();
+    }
+
     @Override
     public int describeContents() {
         return 0;
@@ -137,11 +165,13 @@ public class Account implements Parcelable {
     public void writeToParcel(@NonNull Parcel dest, int flags) {
         dest.writeString(id);
         dest.writeString(userId);
+        dest.writeString(fcmToken);
         dest.writeString(fullName);
         dest.writeString(email);
         dest.writeString(activeTeam);
         dest.writeString(type);
         dest.writeList(teamIds);
         dest.writeList(messages);
+        dest.writeList(children);
     }
 }

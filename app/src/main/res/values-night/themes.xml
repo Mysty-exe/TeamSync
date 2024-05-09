@@ -227,4 +227,12 @@
         <item name="android:background">@drawable/gradient_dark</item>
     </style>
 
+    <style name="SearchBar" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="startIconTint">@color/lightGold</item>
+        <item name="boxStrokeColor">@color/lightGold</item>
+    </style>
+
+    <style name="loadingWheel">
+        <item name="indicatorColor">@color/darkGold</item>
+    </style>
 </resources>

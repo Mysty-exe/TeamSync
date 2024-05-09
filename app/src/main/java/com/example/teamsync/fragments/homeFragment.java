@@ -17,25 +17,43 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.adapters.AnnouncementsRecViewAdapter;
 import com.example.teamsync.models.Account;
 import com.example.teamsync.models.Announcement;
+import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
 import com.github.leandroborgesferreira.loadingbutton.customViews.CircularProgressButton;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.gson.JsonObject;
 
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Objects;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 public class homeFragment extends Fragment {
     private TextView teamName, coachName, joinCode;
@@ -52,12 +70,23 @@ public class homeFragment extends Fragment {
     private final Handler handler = new Handler();
     private View view;
     private Team team;
+    private ArrayList<Announcement> announcements;
+    private ArrayList<Event> events;
+    private ArrayList<Account> users;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         view = inflater.inflate(R.layout.fragment_home, container, false);
-        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Sets team based on team in Database list
+
+        Helpers.getLocalData(getContext());
+        team = Helpers.getTeamLocalData(); // Sets team based on team in Database list
+        announcements = Helpers.getAnnouncementsLocalData();
+        events = Helpers.getEventsLocalData();
+        users = Helpers.getUsersLocalData();
+        team.setAnnouncements(announcements, false);
+        team.setEvents(events, false);
+        team.setUsers(users);
 
         // Sets view objects based on their ids
         RecyclerView announcementsRecView = view.findViewById(R.id.announcementsRecView);
@@ -146,7 +175,7 @@ public class homeFragment extends Fragment {
             @SuppressLint("DefaultLocale") String time = String.format("%02d:%02d %s", (currentTime.getHours() == 12 || currentTime.getHours() == 0) ? 12 : currentTime.getHours() % 12, currentTime.getMinutes(), isPM ? "PM" : "AM");
 
             // Sets announcement object and updates adapter
-            Announcement announcementToAdd = new Announcement(Database.getCurrentAcc().getUserId(), Database.getCurrentAcc().getFullName(), time, announcementTxt.getText().toString(), team.getId(), "False");
+            Announcement announcementToAdd = new Announcement(Database.getCurrentAcc().getUserId(), Database.getCurrentAcc().getFullName(), time, announcementTxt.getText().toString(), team.getId(), "False", "False");
             team.addAnnouncement(announcementToAdd, true);
             adapter.setAnnouncements(team.getAnnouncements());
 
@@ -155,8 +184,32 @@ public class homeFragment extends Fragment {
             announcementInput.clearFocus();
             announcementBtns.setVisibility(View.GONE);
             notFound.setVisibility(View.INVISIBLE);
+            for (Account user: users) {
+                if (!Objects.equals(user.getUserId(), Database.currentAcc.getUserId())) {
+                    sendNotifications(announcementToAdd, user.getFcmToken());
+                }
+            }
         }
     };
+
+    private void sendNotifications(Announcement announcement, String otherUserFCMToken) {
+        try {
+            JSONObject jsonObject = new JSONObject();
+            JSONObject notificationObject = new JSONObject();
+            JSONObject dataObject = new JSONObject();
+
+            notificationObject.put("title", announcement.getSenderName() + " has sent an announcement.");
+            notificationObject.put("body", announcement.getMessage());
+            dataObject.put("type", "announcement");
+            dataObject.put("team", Database.getCurrentAcc().getActiveTeam());
+
+            jsonObject.put("notification", notificationObject);
+            jsonObject.put("data", dataObject);
+            jsonObject.put("to", otherUserFCMToken);
+
+            Helpers.callApi(jsonObject);
+        } catch (Exception e) {}
+    }
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {
@@ -166,6 +219,11 @@ public class homeFragment extends Fragment {
                 adapter.setAnnouncements(newTeam.getAnnouncements());
                 setUpLayout();
                 team = newTeam;
+
+                Helpers.getLocalData(getContext());
+                Helpers.updateLocalTeamData(team);
+                Helpers.updateLocalAnnouncementsData(team.getAnnouncements());
+
                 swipeRefresh.setRefreshing(false);
             } else {
                 Toast.makeText(getContext(), "Couldn't find the team for the announcements", Toast.LENGTH_SHORT).show();

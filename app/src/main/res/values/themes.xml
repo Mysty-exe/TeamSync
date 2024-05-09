@@ -53,7 +53,6 @@
     </style>
 
     <style name="themeFragment" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="android:background">@color/design_default_color_background</item>
         <item name="android:clickable">true</item>
     </style>
 
@@ -230,5 +229,15 @@
     <style name="gradient" parent="">
         <item name="android:background">@drawable/gradient</item>
     </style>
+
+    <style name="SearchBar" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="startIconTint">@color/darkGold</item>
+        <item name="boxStrokeColor">@color/darkGold</item>
+    </style>
+
+    <style name="loadingWheel">
+        <item name="indicatorColor">@color/darkGold</item>
+    </style>
+
 
 </resources>

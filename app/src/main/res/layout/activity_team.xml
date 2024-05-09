@@ -4,19 +4,15 @@
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <ImageView
         android:id="@+id/profileFab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:src="@mipmap/user"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_marginTop="30dp"
         android:layout_marginRight="30dp"
         android:contentDescription="@string/profile"
-        app:borderWidth="0dp"
-        app:fabSize="mini"
-        android:layout_alignParentEnd="true"
-        app:elevation="0dp"
-        app:pressedTranslationZ="0dp"
-        app:hoveredFocusedTranslationZ="0dp"/>
+        android:layout_alignParentEnd="true"/>
 
     <RelativeLayout
         android:id="@+id/mainFragment"

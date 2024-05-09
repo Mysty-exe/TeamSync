@@ -11,128 +11,144 @@
     style="@style/Announcement">
 
     <RelativeLayout
+        android:id="@+id/announcementLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="10dp"
-        android:layout_marginLeft="20dp">
+        android:layout_height="wrap_content">
 
         <RelativeLayout
-            android:id="@+id/aboveMessage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
-
-            <ImageView
-                android:id="@+id/imgMenu"
-                android:layout_alignParentEnd="true"
-                android:layout_marginTop="5dp"
-                android:layout_marginRight="5dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/ic_menu"
-                app:tint="@color/white" />
-
-            <TextView
-                android:id="@+id/personTxt"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/nunito"
-                android:text="Person Name"
-                android:textSize="22sp"
-                style="@style/secondaryText"/>
-
-            <TextView
-                android:id="@+id/timeTxt"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp"
-                android:fontFamily="@font/nunito"
-                android:text="Time"
-                android:textColor="@color/white"
-                android:layout_below="@id/personTxt"
-                android:textSize="12sp"/>
-
-            <TextView
-                android:id="@+id/editedTxt"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/personTxt"
-                android:layout_marginLeft="10dp"
-                android:fontFamily="@font/nunito"
-                android:text="(Edited)"
-                android:textColor="@color/white"
-                android:layout_toRightOf="@id/timeTxt"
-                android:textSize="12sp"
-                android:visibility="gone"/>
-
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:id="@+id/updateAnnouncement"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/aboveMessage"
-            android:visibility="gone">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/announcementInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                app:cursorColor="@color/white"
-                app:hintTextColor="@color/white">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/announcementInputTxt"
-                    android:background="#00000000"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/nunito"
-                    android:inputType="textMultiLine"
-                    android:textColor="@color/white">
-                </com.google.android.material.textfield.TextInputEditText>
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <LinearLayout
-                android:id="@+id/announcementBtns"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/announcementInput"
-                android:layout_marginTop="10dp"
-                android:gravity="right">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/cancelBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Cancel"
-                    style="@style/announcementButton"/>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/updateBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="30dp"
-                    android:layout_marginRight="20dp"
-                    android:text="Update"
-                    style="@style/announcementButton"/>
-            </LinearLayout>
-
-        </RelativeLayout>
-
-        <TextView
-            android:visibility="visible"
-            android:id="@+id/announcementTxt"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginLeft="5dp"
-            android:fontFamily="@font/nunito"
-            android:text="Announcement"
-            android:layout_below="@id/aboveMessage"
-            android:textSize="16sp"
-            android:textColor="@color/white"
-            style="@style/Text"/>
+            android:layout_margin="10dp"
+            android:layout_marginStart="20dp">
+
+            <RelativeLayout
+                android:id="@+id/aboveMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/userAvatar"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@mipmap/user"/>
+
+                <TextView
+                    android:id="@+id/personTxt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_toEndOf="@id/userAvatar"
+                    android:layout_marginStart="10dp"
+                    android:fontFamily="@font/nunito"
+                    android:text="Person Name"
+                    android:textSize="22sp"
+                    style="@style/secondaryText"/>
+
+                <TextView
+                    android:id="@+id/timeTxt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginLeft="10dp"
+                    android:fontFamily="@font/nunito"
+                    android:text="Time"
+                    android:textColor="@color/white"
+                    android:layout_below="@id/personTxt"
+                    android:textSize="12sp"/>
+
+                <TextView
+                    android:id="@+id/editedTxt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/personTxt"
+                    android:layout_marginLeft="10dp"
+                    android:fontFamily="@font/nunito"
+                    android:text="(Edited)"
+                    android:textColor="@color/white"
+                    android:layout_toRightOf="@id/timeTxt"
+                    android:textSize="12sp"
+                    android:visibility="gone"/>
+
+                <ImageView
+                    android:id="@+id/imgMenu"
+                    android:layout_alignParentEnd="true"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginRight="5dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/ic_menu"
+                    app:tint="@color/white" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/updateAnnouncement"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/aboveMessage"
+                android:visibility="gone">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/announcementInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    app:cursorColor="@color/white"
+                    app:hintTextColor="@color/white">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/announcementInputTxt"
+                        android:background="#00000000"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito"
+                        android:inputType="textMultiLine"
+                        android:textColor="@color/white">
+                    </com.google.android.material.textfield.TextInputEditText>
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <LinearLayout
+                    android:id="@+id/announcementBtns"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/announcementInput"
+                    android:layout_marginTop="10dp"
+                    android:gravity="right">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/cancelBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cancel"
+                        style="@style/announcementButton"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/updateBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="30dp"
+                        android:layout_marginRight="20dp"
+                        android:text="Update"
+                        style="@style/announcementButton"/>
+                </LinearLayout>
+
+            </RelativeLayout>
+
+            <TextView
+                android:visibility="visible"
+                android:id="@+id/announcementTxt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginLeft="5dp"
+                android:fontFamily="@font/nunito"
+                android:text="Announcement"
+                android:layout_below="@id/aboveMessage"
+                android:textSize="16sp"
+                android:textColor="@color/white"
+                style="@style/Text"/>
+
+        </RelativeLayout>
 
     </RelativeLayout>
 

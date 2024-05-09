@@ -8,13 +8,17 @@ import androidx.fragment.app.FragmentTransaction;
 
 import android.app.ActivityOptions;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.fragments.eventsFragment;
 import com.example.teamsync.fragments.homeFragment;
@@ -22,12 +26,13 @@ import com.example.teamsync.fragments.settingsFragment;
 import com.example.teamsync.fragments.teamFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.gson.Gson;
 
 public class TeamActivity extends AppCompatActivity {
     FragmentManager fragmentManager = getSupportFragmentManager();
     BottomNavigationView menu;
-    FloatingActionButton profileFab;
+    ImageView profileImg;
     Fragment currentFragment;
 
     @Override
@@ -42,10 +47,15 @@ public class TeamActivity extends AppCompatActivity {
         } else {
             menu.inflateMenu(R.menu.bottom_navigation_menu_rest);
         }
-        profileFab = findViewById(R.id.profileFab); // Set profile view object based on id
+        profileImg = findViewById(R.id.profileFab); // Set profile view object based on id
 
-        // Check if there was a fragment saved and switches to it if there is
-        if (savedInstanceState != null) {
+        String fragment = getIntent().getStringExtra("fragment");
+        if (fragment != null) {
+            if (fragment.equals("events")) {
+                menu.setSelectedItemId(R.id.events);
+                commenceNavigation(R.id.events);
+            }
+        } else if (savedInstanceState != null) {
             currentFragment = fragmentManager.getFragment(savedInstanceState, "Fragment");
             replaceFragment(currentFragment);
         } else { // Switches to the fragment based on the selected item in bottom navigation view
@@ -58,14 +68,35 @@ public class TeamActivity extends AppCompatActivity {
             return true;
         });
 
+        Helpers.getCurrentProfilePicStorageRef(Database.getCurrentAcc().getUserId()).getDownloadUrl()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Uri uri = task.getResult();
+                        Helpers.setProfilePic(this, uri, profileImg);
+                    }
+                });
+
+
         // Listener that checks if the profile button has been pressed
-        profileFab.setOnClickListener(this::profileListener);
+        profileImg.setOnClickListener(this::profileListener);
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         fragmentManager.putFragment(outState, "Fragment", currentFragment);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Helpers.getCurrentProfilePicStorageRef(Database.getCurrentAcc().getUserId()).getDownloadUrl()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Uri uri = task.getResult();
+                        Helpers.setProfilePic(this, uri, profileImg);
+                    }
+                });
     }
 
     private void commenceNavigation(int item) {
@@ -88,6 +119,7 @@ public class TeamActivity extends AppCompatActivity {
                 Bundle bundle = ActivityOptions.makeSceneTransitionAnimation(this).toBundle();
                 startActivity(new Intent(TeamActivity.this, UserSettingsActivity.class), bundle);
             } else if (item.getItemId() == R.id.logout) {
+                FirebaseMessaging.getInstance().deleteToken();
                 Database.logoutFragment(); // Logout of account
                 // Switch Activity from Team Activity to Home Page Activity
                 startActivity(new Intent(TeamActivity.this, HomePageActivity.class));

@@ -2,7 +2,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/listview_background_shape">
     <corners android:radius="15dp"/>
     <gradient
-        android:startColor="#3C110B"
-        android:endColor="#1E0906">
+        android:startColor="#BA3421"
+        android:endColor="#591B12">
     </gradient>
 </shape>

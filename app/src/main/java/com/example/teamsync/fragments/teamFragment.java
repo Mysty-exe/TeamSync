@@ -17,27 +17,42 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.teamsync.Database;
+import com.example.teamsync.Helpers;
 import com.example.teamsync.R;
 import com.example.teamsync.activities.MainActivity;
 import com.example.teamsync.adapters.CoachesRecViewAdapter;
 import com.example.teamsync.adapters.ParentsRecViewAdapter;
 import com.example.teamsync.adapters.PlayersRecViewAdapter;
+import com.example.teamsync.models.Account;
+import com.example.teamsync.models.Announcement;
+import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
+
+import java.util.ArrayList;
 
 public class teamFragment extends Fragment {
 
-    RelativeLayout people, loadingScreen, coachesGroup, playersGroup, parentsGroup;
+    RelativeLayout people, coachesGroup, playersGroup, parentsGroup;
     private CoachesRecViewAdapter coachesAdapter;
     private PlayersRecViewAdapter playersAdapter;
     private ParentsRecViewAdapter parentsAdapter;
     SwipeRefreshLayout swipeRefresh;
     private Team team;
+    private ArrayList<Announcement> announcements;
+    private ArrayList<Event> events;
+    private ArrayList<Account> users;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        team = Database.getTeam(Database.getCurrentAcc().getActiveTeam()); // Gets team from Database list
         View view = inflater.inflate(R.layout.fragment_team, container, false);
-        assert team != null;
+
+        team = Helpers.getTeamLocalData(); // Sets team based on team in Database list
+        announcements = Helpers.getAnnouncementsLocalData();
+        events = Helpers.getEventsLocalData();
+        users = Helpers.getUsersLocalData();
+        team.setAnnouncements(announcements, false);
+        team.setEvents(events, false);
+        team.setUsers(users);
 
         // Sets layout and recycler view objects based on their id
         people = view.findViewById(R.id.people);
@@ -49,22 +64,24 @@ public class teamFragment extends Fragment {
         RecyclerView parentsRecView = view.findViewById(R.id.parentsRecView);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
 
-
         // Sets coaches adapter
-        coachesAdapter = new CoachesRecViewAdapter(getContext());
+        coachesAdapter = new CoachesRecViewAdapter(getContext(), users);
         coachesAdapter.setCoaches(team.getCoaches());
+        coachesAdapter.setUsers(users);
         coachesRecView.setAdapter(coachesAdapter);
         coachesRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         // Sets players adapter
-        playersAdapter = new PlayersRecViewAdapter(getContext());
+        playersAdapter = new PlayersRecViewAdapter(getContext(), users);
         playersAdapter.setPlayers(team.getPlayers());
+        playersAdapter.setUsers(users);
         playersRecView.setAdapter(playersAdapter);
         playersRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         // Sets parent adapter
-        parentsAdapter = new ParentsRecViewAdapter(getContext());
+        parentsAdapter = new ParentsRecViewAdapter(getContext(), users);
         parentsAdapter.setParents(team.getParents());
+        parentsAdapter.setUsers(users);
         parentsRecView.setAdapter(parentsAdapter);
         parentsRecView.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -111,6 +128,14 @@ public class teamFragment extends Fragment {
                 playersAdapter.setPlayers(newTeam.getPlayers());
                 parentsAdapter.setParents(newTeam.getParents());
                 team = newTeam;
+                users = Database.getUsersInTeam(team);
+
+                Helpers.getLocalData(getContext());
+                Helpers.updateLocalTeamData(team);
+                Helpers.updateLocalPeopleData(users);
+                coachesAdapter.setUsers(users);
+                playersAdapter.setUsers(users);
+                parentsAdapter.setUsers(users);
                 checkPeople();
                 swipeRefresh.setRefreshing(false);
             } else {
