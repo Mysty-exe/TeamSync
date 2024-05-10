@@ -115,7 +115,7 @@ public class Event implements Parcelable {
         for (int i = 0; i < (size-1); i++) {
             boolean swapped = false;
             for (int j = 0; j < (size - i - 1); j++) {
-                if (events.get(j).isAfter(events.get(j + 1))) {
+                if (events.get(j).timeIsAfter(events.get(j + 1))) {
                     Collections.swap(events, j, j + 1);
                     swapped = true;
                 }
@@ -126,7 +126,7 @@ public class Event implements Parcelable {
         return events;
     }
 
-    public boolean isAfter(Event time) {
+    public boolean timeIsAfter(Event time) {
         String[] timeOneParts = this.time.split(" ");
         String[] timeTwoParts = time.time.split(" ");
         String timeOneTime = timeOneParts[0];

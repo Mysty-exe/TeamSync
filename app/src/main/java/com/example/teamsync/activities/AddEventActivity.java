@@ -192,10 +192,12 @@ public class AddEventActivity extends AppCompatActivity {
                 }
 
                 Intent broadcastIntent = new Intent(this, EventBroadcast.class);
+                Log.d("Database", "Team: " + Database.getCurrentAcc().getActiveTeam());
+                broadcastIntent.setFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY);
                 broadcastIntent.setAction("action.string");
                 broadcastIntent.putExtra("newEvent", event);
                 broadcastIntent.putExtra("team", Database.getCurrentAcc().getActiveTeam());
-                PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, broadcastIntent, PendingIntent.FLAG_IMMUTABLE);
+                PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, broadcastIntent, PendingIntent.FLAG_MUTABLE);
                 AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
                 Log.d("Database", chosenTime.toString() + ", " + currentTime.toString());
                 alarmManager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + (chosenTime.getTime() - currentTime.getTime()), pendingIntent);

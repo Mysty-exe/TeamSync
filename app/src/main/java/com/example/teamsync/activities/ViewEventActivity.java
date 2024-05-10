@@ -18,8 +18,11 @@ import com.example.teamsync.models.Event;
 import com.example.teamsync.models.Team;
 import com.google.android.material.button.MaterialButton;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Locale;
 
 public class ViewEventActivity extends Activity {
     Team team;

@@ -37,11 +37,11 @@ public class EventBroadcast extends BroadcastReceiver {
         team.addAnnouncement(announcementToAdd, true);
 
         for (Account user: users) {
-            sendNotification(event.getName(), user.getFcmToken());
+            sendNotification(teamId, event.getName(), user.getFcmToken());
         }
     }
 
-    private void sendNotification(String eventName, String otherUserFCMToken) {
+    private void sendNotification(String teamId, String eventName, String otherUserFCMToken) {
         try {
             JSONObject jsonObject = new JSONObject();
             JSONObject notificationObject = new JSONObject();
@@ -50,7 +50,7 @@ public class EventBroadcast extends BroadcastReceiver {
             notificationObject.put("title", "Event");
             notificationObject.put("body", eventName + " (Event) has started.");
             dataObject.put("type", "announcement");
-            dataObject.put("team", Database.getCurrentAcc().getActiveTeam());
+            dataObject.put("team", teamId);
 
             jsonObject.put("notification", notificationObject);
             jsonObject.put("data", dataObject);

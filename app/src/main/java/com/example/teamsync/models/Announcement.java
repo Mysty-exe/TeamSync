@@ -92,6 +92,16 @@ public class Announcement implements Parcelable {
         this.specialAnnouncement = specialAnnouncement;
     }
 
+    public String print() {
+        return this.senderId + "\n" +
+                this.senderName + "\n" +
+                this.time + "\n" +
+                this.message + "\n" +
+                this.team + "\n" +
+                this.edited + "\n" +
+                this.specialAnnouncement + "\n";
+    }
+
     @Override
     public int describeContents() {
         return 0;

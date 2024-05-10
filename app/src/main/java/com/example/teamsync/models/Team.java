@@ -2,6 +2,7 @@ package com.example.teamsync.models;
 
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -152,6 +153,7 @@ public class Team implements Parcelable {
 
     public void addAnnouncement(Announcement announcement, Boolean update) {
         this.announcements.add(0, announcement);
+        Log.d("Database", announcement.print());
         if (update) {
             Database.updateTeam(this);
         }
