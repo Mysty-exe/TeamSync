@@ -112,6 +112,13 @@ public class UserSettingsActivity extends AppCompatActivity {
         setChangesBtn.setOnClickListener(v -> setChangesListener());
     }
 
+    /*
+        Sets the changes that have been made to the account and updates it on the database
+
+        Returns:
+            (void)
+    */
+
     private void setChangesListener() {
         boolean error = false;
         // Ensures name is valid

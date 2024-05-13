@@ -66,6 +66,14 @@ public class JoinChildsTeamActivity extends AppCompatActivity {
     }
 
     private void joinTeamListener() {
+
+        /*
+        Sends a message to an account stating that this account wants to be its parent
+
+        Returns:
+            (void)
+        */
+
         AtomicBoolean error = new AtomicBoolean(false);
 //            Ensures you entered a proper email
         if (emailInputTxt.getText().toString().isEmpty() || !Helpers.validEmail(emailInputTxt.getText().toString())) {
@@ -129,6 +137,16 @@ public class JoinChildsTeamActivity extends AppCompatActivity {
     }
 
     private void sendNotification(String otherUserFCMToken) {
+
+        /*
+        Sends a notification to another account that an account has requested to be their parent
+
+        Args:
+            otherUserFCMToken (String)
+        Returns:
+            (void)
+        */
+
         try {
             JSONObject jsonObject = new JSONObject();
             JSONObject notificationObject = new JSONObject();

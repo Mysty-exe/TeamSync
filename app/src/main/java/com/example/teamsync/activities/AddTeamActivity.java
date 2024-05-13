@@ -73,6 +73,13 @@ public class AddTeamActivity extends Activity {
         addTeamBtn.setOnClickListener(v -> addTeam());
     }
 
+    /*
+        Adds team to the adapter and into the database
+
+        Returns:
+            (void)
+        */
+
     private void addTeam() {
         boolean error = false;
 //                Ensures the team name is valid

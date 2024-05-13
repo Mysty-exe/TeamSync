@@ -133,6 +133,17 @@ public class TeamsRecViewAdapter extends RecyclerView.Adapter<TeamsRecViewAdapte
         }
     }
 
+    /*
+        Opens up popup menu and lets user leave/delete teams
+
+        Args:
+            holder (ViewHolder Object)
+            v (View Object)
+            team (Team Object)
+        Returns:
+            (void)
+    */
+
     private void optionsListener(ViewHolder holder, View v, Team team) {
         PopupMenu popup = new PopupMenu(context, v);
         confirmDialog(Database.currentAcc.getUserId().equals(team.getCoach()));

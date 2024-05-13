@@ -127,14 +127,14 @@ public class homeFragment extends Fragment {
         cancelBtn.setOnClickListener(v -> {
             announcementBtns.setVisibility(View.GONE);
             announcementTxt.setText("");
-            hideKeyboardFrom(getContext(), v);
+            Helpers.hideKeyboardFrom(getContext(), v);
             announcementInput.clearFocus();
         });
 
         // Listener to see if post button has been clicked
         postBtn.setOnClickListener(v -> {
             handler.post(addAnnouncement);
-            hideKeyboardFrom(getContext(), v);
+            Helpers.hideKeyboardFrom(getContext(), v);
         });
         handler.post(runnable);
 
@@ -142,6 +142,13 @@ public class homeFragment extends Fragment {
 
         return view;
     }
+
+    /*
+        Sets up banner and other text in fragment
+
+        Returns:
+            (void)
+    */
 
     private void setUpLayout() {
         teamName.setText(team.getName());
@@ -154,6 +161,13 @@ public class homeFragment extends Fragment {
         }
     }
 
+    /*
+        Checks if there are any announcements every 0.1 seconds
+
+        Returns:
+            (void)
+    */
+
     private final Runnable runnable = new Runnable() {
         @Override
         public void run() {
@@ -161,6 +175,13 @@ public class homeFragment extends Fragment {
             handler.postDelayed(runnable, 100);
         }
     };
+
+    /*
+        Asynchronous function that adds an announcement when one is enterec
+
+        Returns:
+            (void)
+    */
 
     private final Runnable addAnnouncement = new Runnable() {
         @Override
@@ -192,6 +213,16 @@ public class homeFragment extends Fragment {
         }
     };
 
+    /*
+        Sends notifications to the whole team when an announcement has been sent
+
+        Args:
+            announcement (Announcement Object)
+            otherUserFCMToken (String)
+        Returns:
+            (void)
+    */
+
     private void sendNotifications(Announcement announcement, String otherUserFCMToken) {
         try {
             JSONObject jsonObject = new JSONObject();
@@ -210,6 +241,13 @@ public class homeFragment extends Fragment {
             Helpers.callApi(jsonObject);
         } catch (Exception e) {}
     }
+
+    /*
+        Refreshes announcements adapter straight from the database
+
+        Returns:
+            (void)
+    */
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {
@@ -233,6 +271,16 @@ public class homeFragment extends Fragment {
         });
     }
 
+    /*
+        Checks if the announcements adapter is empty or not
+
+        Args:
+            context (Context Object)
+            view (View Object)
+        Returns:
+            (void)
+    */
+
     private void checkAnnouncements() {
         RelativeLayout notFoundGroup = view.findViewById(R.id.notFoundGroup);
         Account account = Database.getCurrentAcc();
@@ -243,10 +291,5 @@ public class homeFragment extends Fragment {
                 notFoundGroup.setVisibility(View.GONE);
             }
         }
-    }
-
-    private static void hideKeyboardFrom(Context context, View view) {
-        InputMethodManager imm = (InputMethodManager) context.getSystemService(Activity.INPUT_METHOD_SERVICE);
-        imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
     }
 }

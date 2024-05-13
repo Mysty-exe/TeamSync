@@ -65,6 +65,13 @@ public class Database extends Application {
         Database.teams = teams;
     }
 
+    /*
+        Sets mongodb objects
+
+        Returns:
+            (void)
+    */
+
     public static void userInit() {
         if (app.currentUser() != null) {
             mongoClient = Objects.requireNonNull(app.currentUser()).getMongoClient("TeamSync");
@@ -76,6 +83,13 @@ public class Database extends Application {
             Log.i("Database", "Couldn't initialize user");
         }
     }
+
+    /*
+        Anonymously logins to the database
+
+        Returns:
+            (void)
+    */
 
     public static void anonymousLogin() {
         Credentials anonymousCredentials = Credentials.anonymous();
@@ -91,6 +105,13 @@ public class Database extends Application {
         });
     }
 
+    /*
+        Logouts of the database
+
+        Returns:
+            (void)
+    */
+
     public static void logout() {
         User user = app.currentUser();
         if (user != null) {
@@ -103,6 +124,13 @@ public class Database extends Application {
             });
         }
     }
+
+    /*
+        Logouts from the database from a fragment
+
+        Returns:
+            (void)
+    */
 
     public static void logoutFragment() {
         User user = app.currentUser();
@@ -118,6 +146,15 @@ public class Database extends Application {
             });
         }
     }
+
+    /*
+        Registers a new account into the database
+
+        Args:
+            account (Account Object)
+        Returns:
+            (Account Object)
+    */
 
     public static Account registerNewAccount(Account account) {
         User user = app.currentUser();
@@ -146,6 +183,15 @@ public class Database extends Application {
 
         return account;
     }
+
+    /*
+        Gets an account object from the database with it's id
+
+        Args:
+            id (String Object)
+        Returns:
+            (Account Object)
+    */
 
     public static Account getAccount(String id) {
         Document queryFilter = new Document("userId", new ObjectId(id));
@@ -180,6 +226,15 @@ public class Database extends Application {
         return account;
     }
 
+    /*
+        Gets team object from database using it's id
+
+        Args:
+            id (String)
+        Returns:
+            (Team Object)
+    */
+
     public static Team getTeamFromDatabase(String id) {
         Document queryFilter = new Document("_id", new ObjectId(id));
 
@@ -212,6 +267,15 @@ public class Database extends Application {
         return team;
     }
 
+    /*
+        Loops through team list and returns team that matches it's id passed in from arguments
+
+        Args:
+            id (String)
+        Returns:
+            (Team Object)
+    */
+
     public static Team getTeam(String id) {
         for (Team t: teams) {
             if (t.getId().equals(id)) {
@@ -220,6 +284,15 @@ public class Database extends Application {
         }
         return null;
     }
+
+    /*
+        Replaces team object in list with one passed in from arguments
+
+        Args:
+            team (Team Object)
+        Returns:
+            (void)
+    */
 
     public static void replaceTeam(Team team) {
         for (Team t: teams) {
@@ -231,6 +304,15 @@ public class Database extends Application {
         }
         setTeams(teams);
     }
+
+    /*
+        Gets all the users from a team and puts the objects into a list
+
+        Args:
+            team (Team Object)
+        Returns:
+            (ArrayList<Account>)
+    */
 
     public static ArrayList<Account> getUsersInTeam(Team team) {
         ArrayList<Account> accounts = new ArrayList<>();
@@ -250,6 +332,15 @@ public class Database extends Application {
 
         return accounts;
     }
+
+    /*
+        Updates teams in an account from the database
+
+        Args:
+            account (Account Object)
+        Returns:
+            (void)
+    */
 
     public static void updateTeams(Account account) {
         ArrayList<Team> newTeams = new ArrayList<>();
@@ -274,6 +365,15 @@ public class Database extends Application {
         }
     }
 
+    /*
+        Creates an account object from an account data document
+
+        Args:
+            accountData (Document Object)
+        Returns:
+            (Account Object)
+    */
+
     public static Account setAccountFromDatabase(Document accountData) {
         Account account = new Account(accountData.getString("name"), accountData.getString("email"));
         account.setId(accountData.getObjectId("_id").toString());
@@ -285,6 +385,15 @@ public class Database extends Application {
         account.setChildren(accountData.get("children", new ArrayList<>()));
         return account;
     }
+
+    /*
+        Returns a Team Object from a teamData Documeent
+
+        Args:
+            teamData (Document Object)
+        Returns:
+            (Team Object)
+    */
 
     public static Team setTeamFromDatabase(Document teamData) {
         Team team = new Team(teamData.getString("name"), teamData.getString("sport"), teamData.getString("coach"), teamData.getString("age"), teamData.getString("gender"));
@@ -315,6 +424,15 @@ public class Database extends Application {
         return team;
     }
 
+    /*
+        Gets an account document from account object
+
+        Args:
+            account (Account Object)
+        Returns:
+            (Document Object)
+    */
+
     public static Document getDocumentFromAccount(Account account) {
         return new Document("_id", new ObjectId(account.getId()))
                 .append("userId", new ObjectId(account.getUserId()))
@@ -326,6 +444,15 @@ public class Database extends Application {
                 .append("messages", account.getMessages())
                 .append("children", account.getChildren());
     }
+
+    /*
+        Registers a Team Document from a Team Object
+
+        Args:
+            team (Team Object)
+        Returns:
+            (Document Object)
+    */
 
     public static Document getDocumentFromTeam(Team team) {
         ArrayList<ArrayList<String>> announcements = new ArrayList<>();
@@ -372,6 +499,15 @@ public class Database extends Application {
                 .append("events", events);
     }
 
+    /*
+        Updates account in database
+
+        Args:
+            account (Account Object)
+        Returns:
+            (void)
+    */
+
     public static void updateAccount(Account account) {
         Document queryFilter = new Document("email", account.getEmail());
         Document updatedDoc = getDocumentFromAccount(account);
@@ -384,6 +520,15 @@ public class Database extends Application {
             }
         });
     }
+
+    /*
+        Updates team in database
+
+        Args:
+            team (Team Object)
+        Returns:
+            (void)
+    */
 
     public static void updateTeam(Team team) {
         Document queryFilter = new Document("_id", new ObjectId(team.getId()));

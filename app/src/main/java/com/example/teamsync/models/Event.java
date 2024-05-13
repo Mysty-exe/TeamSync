@@ -13,6 +13,22 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
 
+/*
+    Represents an event.
+
+	Attributes
+		id (String): id of the event
+		date (String): date of the event
+		name (String): name of the event
+		type (String): type of event (meeting, practice, etc)
+		time (String): time of the event
+		place (String): place where the event will take place
+		notes (String): optional notes of the event
+		attendance (String): string of attendance
+		accepted (String): string of players who have accepted the event
+		declined (String): string of players who have declined the event
+*/
+
 public class Event implements Parcelable {
     private String id, date, name, type, time, place, notes, attendance, accepted, declined;
 
@@ -98,70 +114,6 @@ public class Event implements Parcelable {
         this.place = place;
     }
 
-    public static ArrayList<Event> getEventsForDay(ArrayList<Event> events, String date) {
-        ArrayList<Event> resultEvents = new ArrayList<>();
-        for (Event e: events) {
-            if (e.getDate().equals(date)) {
-                resultEvents.add(e);
-            }
-        }
-        ArrayList<Event> sortedEvents = sortEvents(resultEvents);
-        return sortedEvents;
-    }
-
-    public static ArrayList<Event> sortEvents(ArrayList<Event> events) {
-        int size = events.size();
-
-        for (int i = 0; i < (size-1); i++) {
-            boolean swapped = false;
-            for (int j = 0; j < (size - i - 1); j++) {
-                if (events.get(j).timeIsAfter(events.get(j + 1))) {
-                    Collections.swap(events, j, j + 1);
-                    swapped = true;
-                }
-            }
-            if (!swapped)
-                break;
-        }
-        return events;
-    }
-
-    public boolean timeIsAfter(Event time) {
-        String[] timeOneParts = this.time.split(" ");
-        String[] timeTwoParts = time.time.split(" ");
-        String timeOneTime = timeOneParts[0];
-        String timeOneAMPM = timeOneParts[1];
-        String timeTwoTime = timeTwoParts[0];
-        String timeTwoAMPM = timeTwoParts[1];
-
-        if (timeOneAMPM.equals(timeTwoAMPM)) {
-            String[] timeOneTimeParts = timeOneTime.split(":");
-            String[] timeTwoTimeParts = timeTwoTime.split(":");
-            String timeOneHours = timeOneTimeParts[0];
-            String timeOneMinutes = timeOneTimeParts[1];
-            String timeTwoHours = timeTwoTimeParts[0];
-            String timeTwoMinutes = timeTwoTimeParts[1];
-            if (Integer.parseInt(timeOneHours) > Integer.parseInt(timeTwoHours)) {
-                return true;
-            } else if (Integer.parseInt(timeOneHours) < Integer.parseInt(timeTwoHours)) {
-                return false;
-            } else {
-                if (Integer.parseInt(timeOneMinutes) > Integer.parseInt(timeTwoMinutes)) {
-                    return true;
-                } else if (Integer.parseInt(timeOneMinutes) < Integer.parseInt(timeTwoMinutes)) {
-                    return false;
-                } else {
-                    return false;
-                }
-            }
-        } else {
-            if (timeOneAMPM.equals("AM")) {
-                return false;
-            }
-            return true;
-        }
-    }
-
     public String getNotes() {
         return notes;
     }
@@ -193,6 +145,105 @@ public class Event implements Parcelable {
     public void setDeclined(String declined) {
         this.declined = declined;
     }
+
+    /*
+        Takes list of events and sorts them by the current day
+
+        Args:
+            events (ArrayList<Event> Object)
+            date (String)
+        Returns:
+            (ArrayList<Event>)
+    */
+
+    public static ArrayList<Event> getEventsForDay(ArrayList<Event> events, String date) {
+        ArrayList<Event> resultEvents = new ArrayList<>();
+        for (Event e: events) {
+            if (e.getDate().equals(date)) {
+                resultEvents.add(e);
+            }
+        }
+        ArrayList<Event> sortedEvents = sortEvents(resultEvents);
+        return sortedEvents;
+    }
+
+    /*
+        Sorts events from earliest time to latest time
+
+        Args:
+            events (ArrayList<Event> Object)
+        Returns:
+            (ArrayList<Event>)
+    */
+
+    public static ArrayList<Event> sortEvents(ArrayList<Event> events) {
+        int size = events.size();
+
+        for (int i = 0; i < (size-1); i++) {
+            boolean swapped = false;
+            for (int j = 0; j < (size - i - 1); j++) {
+                if (events.get(j).timeIsAfter(events.get(j + 1).getTime())) {
+                    Collections.swap(events, j, j + 1);
+                    swapped = true;
+                }
+            }
+            if (!swapped)
+                break;
+        }
+        return events;
+    }
+
+    /*
+        Checks if a certain time is after another time
+
+        Args:
+            time (String)
+        Returns:
+            (Boolean)
+    */
+
+    public boolean timeIsAfter(String time) {
+        String[] timeOneParts = time.split(" ");
+        String[] timeTwoParts = time.split(" ");
+        String timeOneTime = timeOneParts[0];
+        String timeOneAMPM = timeOneParts[1];
+        String timeTwoTime = timeTwoParts[0];
+        String timeTwoAMPM = timeTwoParts[1];
+
+        if (timeOneAMPM.equals(timeTwoAMPM)) {
+            String[] timeOneTimeParts = timeOneTime.split(":");
+            String[] timeTwoTimeParts = timeTwoTime.split(":");
+            String timeOneHours = timeOneTimeParts[0];
+            String timeOneMinutes = timeOneTimeParts[1];
+            String timeTwoHours = timeTwoTimeParts[0];
+            String timeTwoMinutes = timeTwoTimeParts[1];
+            if (Integer.parseInt(timeOneHours) > Integer.parseInt(timeTwoHours)) {
+                return true;
+            } else if (Integer.parseInt(timeOneHours) < Integer.parseInt(timeTwoHours)) {
+                return false;
+            } else {
+                if (Integer.parseInt(timeOneMinutes) > Integer.parseInt(timeTwoMinutes)) {
+                    return true;
+                } else if (Integer.parseInt(timeOneMinutes) < Integer.parseInt(timeTwoMinutes)) {
+                    return false;
+                } else {
+                    return false;
+                }
+            }
+        } else {
+            return !timeOneAMPM.equals("AM");
+        }
+    }
+
+    /*
+        Checks the attendance to see if it's been updated
+
+        Args:
+            players (ArrayList<String> Object)
+            event (Event Object)
+        Returns:
+            (void)
+    */
 
     public static Event checkAttendance(ArrayList<String> players, Event event) {
         String[] accepted = event.getAccepted().split(", ");
@@ -235,6 +286,16 @@ public class Event implements Parcelable {
         event.setAttendance(length + " / " + players.size() + " People Confirmed");
         return event;
     }
+
+    /*
+        Removes event from arraylist and replaces it with another one from arguments passed in
+
+        Args:
+            events (ArrayList<Event> Object)
+            event (Event Object)
+        Returns:
+            (ArrayList<Event>)
+    */
 
     public static ArrayList<Event> editEvent(ArrayList<Event> events, Event event) {
         events.removeIf(e -> event.id.equals(e.id));

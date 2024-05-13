@@ -124,6 +124,15 @@ public class settingsFragment extends Fragment {
         return view;
     }
 
+    /*
+        Edits team based on information changed
+
+        Args:
+            team (Team Object)
+        Returns:
+            (void)
+    */
+
     private void editTeamListener(Team team) {
         boolean error = false;
         if (teamNameTxt.getText().toString().isEmpty()) { // Makes sure team name is valid
@@ -155,6 +164,16 @@ public class settingsFragment extends Fragment {
         Toast.makeText(getContext(), "Changes Saved", Toast.LENGTH_SHORT).show();
     }
 
+    /*
+        returns age button based on argument
+
+        Args:
+            view (View Object)
+            team (Team Object)
+        Returns:
+            (RadioButton)
+    */
+
     private RadioButton getAge(View view, Team team) {
         RadioButton juniors = view.findViewById(R.id.junioursChoiceEdit);
         RadioButton seniors = view.findViewById(R.id.senioursChoiceEdit);
@@ -165,6 +184,16 @@ public class settingsFragment extends Fragment {
             return seniors;
         }
     }
+
+    /*
+        Returns gender button based on arguments
+
+        Args:
+            view (View Object)
+            team (Team Object)
+        Returns:
+            (RadioButton)
+    */
 
     private RadioButton getGender(View view, Team team) {
         RadioButton male = view.findViewById(R.id.maleChoiceEdit);

@@ -44,6 +44,13 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
         this.context = context;
     }
 
+    /*
+        Sets text in confirm dialog
+
+        Returns:
+            (void)
+    */
+
     private void confirmDialog() {
         builder = new AlertDialog.Builder(context, R.style.DialogTheme);
         builder.setCancelable(true);
@@ -123,6 +130,17 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
         }
     }
 
+    /*
+        Opens up popup menu and allows user to edit or delete announcements
+
+        Args:
+            v (View Object)
+            holder (ViewHolder Object)
+            position (Integer)
+        Returns:
+            (void)
+    */
+
     public void optionsListener(View v, ViewHolder holder, int position) {
         PopupMenu popup = new PopupMenu(context, v);
         popup.setOnMenuItemClickListener(item -> {
@@ -151,7 +169,7 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
 
                     setAnnouncements(announcements);
                     Database.getTeam(teamId).setAnnouncements(announcements, true);
-                    hideKeyboardFrom(context.getApplicationContext(), v12);
+                    Helpers.hideKeyboardFrom(context.getApplicationContext(), v12);
                 });
             } else if (item.getItemId() == R.id.delete) {
                 confirmDialog();
@@ -172,10 +190,5 @@ public class AnnouncementsRecViewAdapter extends RecyclerView.Adapter<Announceme
         MenuInflater inflater = popup.getMenuInflater();
         inflater.inflate(R.menu.actions, popup.getMenu());
         popup.show();
-    }
-
-    public static void hideKeyboardFrom(Context context, View view) {
-        InputMethodManager imm = (InputMethodManager) context.getSystemService(Activity.INPUT_METHOD_SERVICE);
-        imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
     }
 }

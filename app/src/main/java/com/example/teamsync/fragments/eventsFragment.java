@@ -128,6 +128,19 @@ public class eventsFragment extends Fragment {
         updateRecycler(team);
     }
 
+    /*
+        Sets text based on the chosen day in the calendar
+
+        Args:
+            calTd (Calendar Object)
+            calDate (Calendar Object)
+            year (Integer)
+            month (Integer)
+            dayOfMonth (Integer)
+        Returns:
+            (void)
+    */
+
     private void calenderListener(Calendar calTd, Calendar calDate, int year, int month, int dayOfMonth) {
         // Set date text based on date chosen
         currentYear = year;
@@ -159,6 +172,16 @@ public class eventsFragment extends Fragment {
         updateRecycler(team);
     }
 
+    /*
+        Switches to AddEventActivity if calendar date isn't in the past
+
+        Args:
+            calTd (Calendar Object)
+            CalDate (Calendar Object)
+        Returns:
+            (void)
+    */
+
     private void addEventListener(Calendar calTd, Calendar calDate) {
         if (calDate.before(calTd)) { // Checks if date is in the past
             Toast.makeText(getContext(), "Can't Create an Event in the Past", Toast.LENGTH_SHORT).show();
@@ -173,6 +196,13 @@ public class eventsFragment extends Fragment {
         startActivity(intent);
     }
 
+    /*
+        Async function that checks if there are any events every 0.1 seconds
+
+        Returns:
+            (void)
+    */
+
     private final Runnable runnable = new Runnable() {
         @Override
         public void run() {
@@ -183,9 +213,25 @@ public class eventsFragment extends Fragment {
         }
     };
 
+    /*
+        Updates the recycler with updated events
+
+        Args:
+            team (Team Object)
+        Returns:
+            (void)
+    */
+
     public void updateRecycler(Team team) {
         adapter.setEvents(Event.getEventsForDay(team.getEvents(), currentCalDate));
     }
+
+    /*
+        Checks if there are any events in the adapter
+
+        Returns:
+            (void)
+    */
 
     public void checkEvents() {
         notFoundGroup = view.findViewById(R.id.notFoundGroup);
@@ -197,6 +243,13 @@ public class eventsFragment extends Fragment {
             }
         }
     }
+
+    /*
+        Refreshes adapter with events straight from the database
+
+        Returns:
+            (void)
+    */
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {

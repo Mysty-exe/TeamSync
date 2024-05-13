@@ -72,8 +72,16 @@ public class LoginActivity extends AppCompatActivity {
         finish();
     }
 
+    /*
+        Logins to account with credentials provided
+
+        Returns:
+            (void)
+    */
+
     @SuppressLint("SetTextI18n")
     private void loginListener() {
+
         if (emailTxt.getText().toString().isEmpty() || passwordTxt.getText().toString().isEmpty()) {
             return;
         }

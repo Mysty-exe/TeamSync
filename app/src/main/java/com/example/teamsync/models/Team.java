@@ -14,6 +14,17 @@ import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
 
+/*
+    Represents a team.
+
+	Attributes
+		name (String): name of the team
+		sport (String): main sport of the team
+		mainCoach (String): user id of the main coach
+		age (String): general age of the team
+		gender (String): general gender of the team
+*/
+
 public class Team implements Parcelable {
     private String id = new ObjectId().toString();
     private String joinCode = Helpers.randomString(6);

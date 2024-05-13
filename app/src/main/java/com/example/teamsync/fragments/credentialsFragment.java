@@ -49,6 +49,13 @@ public class credentialsFragment extends Fragment {
         return view;
     }
 
+    /*
+        Checks if credentials entered is valid and goes to the next fragment if so
+
+        Returns:
+            (void)
+    */
+
     private void nextListener() {
         AtomicBoolean error = new AtomicBoolean(false);
         // Ensures full name is valid
@@ -98,6 +105,18 @@ public class credentialsFragment extends Fragment {
         // Registers user into the database
         Database.app.getEmailPassword().registerUserAsync(email, password, it -> registerUser(it, name, email, error.get()));
     }
+
+    /*
+        Registers user into the database
+
+        Args:
+            it (App.Result Object)
+            name (String)
+            email (String)
+            error (Boolean)
+        Returns:
+            (void)
+    */
 
     private void registerUser(App.Result<Void> it, String name, String email, boolean error) {
         if (it.isSuccess()) {

@@ -99,6 +99,15 @@ public class TeamActivity extends AppCompatActivity {
                 });
     }
 
+    /*
+        Calls function based on which tab in bottom navigation view is pressed
+
+        Args:
+            item (Integer)
+        Returns:
+            (void)
+    */
+
     private void commenceNavigation(int item) {
         // Checks which menu button has been pressed
         if (item == R.id.home) {
@@ -111,6 +120,15 @@ public class TeamActivity extends AppCompatActivity {
             goSettings();
         }
     }
+
+    /*
+        Opens up popup menu when profile button is pressed
+
+        Args:
+            v (View Object)
+        Returns:
+            (void)
+    */
 
     private void profileListener(View v) {
         PopupMenu popup = new PopupMenu(TeamActivity.this, v); // Opens up a popup menu
@@ -132,11 +150,25 @@ public class TeamActivity extends AppCompatActivity {
         popup.show();
     }
 
+    /*
+        Switches current fragment with home fragment
+
+        Returns:
+            (void)
+    */
+
     private void goHome() {
         Fragment homeFragment = new homeFragment();
         currentFragment = homeFragment;
         replaceFragment(homeFragment);
     }
+
+    /*
+        Switches current fragment with events fragment
+
+        Returns:
+            (void)
+    */
 
     private void goEvents() {
         Fragment eventsFragment = new eventsFragment();
@@ -144,17 +176,40 @@ public class TeamActivity extends AppCompatActivity {
         replaceFragment(eventsFragment);
     }
 
+    /*
+        Switches current fragment with team fragment
+
+        Returns:
+            (void)
+    */
+
     private void goTeam() {
         Fragment teamFragment = new teamFragment();
         currentFragment = teamFragment;
         replaceFragment(teamFragment);
     }
 
+    /*
+        Switches current fragment with settings fragment
+
+        Returns:
+            (void)
+    */
+
     private void goSettings() {
         Fragment settingsFragment = new settingsFragment();
         currentFragment = settingsFragment;
         replaceFragment(settingsFragment);
     }
+
+    /*
+        Replaces current fragment based on arguments
+
+        Args:
+            fragment (Fragment Object)
+        Returns:
+            (void)
+    */
 
     private void replaceFragment(Fragment fragment) {
         FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction();

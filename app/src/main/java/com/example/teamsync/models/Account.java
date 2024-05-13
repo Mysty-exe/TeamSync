@@ -14,6 +14,23 @@ import java.util.UUID;
 import io.realm.RealmObject;
 import io.realm.annotations.PrimaryKey;
 
+/*
+    Represents an account.
+
+	Attributes
+		id (String): document id of the account
+		userId (String): general user id of the account
+		fcmToken (String): fcmToken of the account (used to send notifications)
+		fullName (String): full name of the account
+		email (String): email of the account
+		activeTeam (String): team id of the team the user is currently browsing
+		type (String): account type (coach, player, parent)
+		teamIds (List<String>): list of team ids the user is currently in
+		messages (List<String>): messages that the user has received
+		children (List<String>): children the user has (only applicable for parent account type)
+*/
+
+
 public class Account implements Parcelable {
     @PrimaryKey
     private String id;

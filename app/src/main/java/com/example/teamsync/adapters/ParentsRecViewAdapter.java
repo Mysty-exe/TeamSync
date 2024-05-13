@@ -102,12 +102,29 @@ public class ParentsRecViewAdapter extends RecyclerView.Adapter<ParentsRecViewAd
         }
     }
 
+    /*
+        Sets up text in confirm dialog
+
+        Returns:
+            (void)
+    */
+
     private void confirmDialog() {
         builder = new AlertDialog.Builder(context, R.style.DialogTheme);
         builder.setCancelable(true);
         builder.setTitle("Remove Parent");
         builder.setMessage("Are you sure you want to remove this parent?");
     }
+
+    /*
+        Opens up popup menu and lets user remove parents
+
+        Args:
+            v (View Object)
+            holder (ParentsRecViewAdapter.ViewHolder)
+        Returns:
+            (void)
+    */
 
     private void optionsListener(View v, ParentsRecViewAdapter.ViewHolder holder) {
         PopupMenu popup = new PopupMenu(context, v);

@@ -105,12 +105,29 @@ public class CoachesRecViewAdapter extends RecyclerView.Adapter<CoachesRecViewAd
         }
     }
 
+    /*
+        Sets text in confirm dialog
+
+        Returns:
+            (void)
+    */
+
     private void confirmDialog() {
         builder = new AlertDialog.Builder(context, R.style.DialogTheme);
         builder.setCancelable(true);
         builder.setTitle("Remove Coach");
         builder.setMessage("Are you sure you want to remove this coach?");
     }
+
+    /*
+        Opens popup menu and allows user to remove coaches
+
+        Args:
+            v (View Object)
+            holder (CoachesRecViewAdapter.ViewHolder)
+        Returns:
+            (void)
+    */
 
     private void optionsListener(View v, CoachesRecViewAdapter.ViewHolder holder) {
         PopupMenu popup = new PopupMenu(context, v);

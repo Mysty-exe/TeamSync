@@ -106,18 +106,27 @@ public class userTypeFragment extends Fragment {
         startActivity(i, bundle);
     }
 
-    private void uncheckOtherCards(MaterialCardView cardview) {
-        if (cardview == coachCard) {
+    /*
+        Unchecks other cards based on the card that has been checked
+
+        Args:
+            cardView (MaterialCardView Object)
+        Returns:
+            (void)
+    */
+
+    private void uncheckOtherCards(MaterialCardView cardView) {
+        if (cardView == coachCard) {
             playerCard.setChecked(false);
             playerCardLayout.setBackgroundResource(R.drawable.gradient);
             parentCard.setChecked(false);
             parentCardLayout.setBackgroundResource(R.drawable.gradient);
-        } else if (cardview == playerCard) {
+        } else if (cardView == playerCard) {
             coachCard.setChecked(false);
             coachCardLayout.setBackgroundResource(R.drawable.gradient);
             parentCard.setChecked(false);
             parentCardLayout.setBackgroundResource(R.drawable.gradient);
-        } else if (cardview == parentCard) {
+        } else if (cardView == parentCard) {
             coachCard.setChecked(false);
             coachCardLayout.setBackgroundResource(R.drawable.gradient);
             playerCard.setChecked(false);

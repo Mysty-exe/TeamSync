@@ -54,6 +54,14 @@ public class JoinTeamActivity extends AppCompatActivity {
     }
 
     private void joinTeamListener() {
+
+        /*
+        Allows the player to join the team if the join code is correct
+
+        Returns:
+            (void)
+        */
+
         boolean error = false;
 
 //        Checks if the code is atleast 6 characters long

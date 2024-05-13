@@ -15,6 +15,17 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 
 public class EventBroadcast extends BroadcastReceiver {
+
+    /*
+        Calls function to send notification when it receives a broadcast
+
+        Args:
+            context (Context Object)
+            intent (Intent Object)
+        Returns:
+            (void)
+    */
+
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
@@ -40,6 +51,17 @@ public class EventBroadcast extends BroadcastReceiver {
             sendNotification(teamId, event.getName(), user.getFcmToken());
         }
     }
+
+    /*
+        Sends notification that it's time for an event
+
+        Args:
+            teamId (String)
+            eventName (String)
+            otherUserFCMToken (String)
+        Returns:
+            (void)
+    */
 
     private void sendNotification(String teamId, String eventName, String otherUserFCMToken) {
         try {

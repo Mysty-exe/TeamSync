@@ -207,7 +207,17 @@ public class AddEventActivity extends AppCompatActivity {
         });
     }
 
+    /*
+        Sends notification that an event has been posted
+        Args:
+            event (Event)
+            otherUserFCMToken (String)
+        Returns:
+            (void)
+        */
+
     private void sendNotifications(Event event, String otherUserFCMToken) {
+
         try {
             JSONObject jsonObject = new JSONObject();
             JSONObject notificationObject = new JSONObject();
@@ -223,6 +233,6 @@ public class AddEventActivity extends AppCompatActivity {
             jsonObject.put("to", otherUserFCMToken);
 
             Helpers.callApi(jsonObject);
-        } catch (Exception e) {}
+        } catch (Exception ignored) {}
     }
 }

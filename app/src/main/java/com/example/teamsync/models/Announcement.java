@@ -8,6 +8,19 @@ import androidx.annotation.NonNull;
 
 import java.util.UUID;
 
+/*
+    Represents an announcement.
+
+	Attributes
+		senderId (String): id of the sender
+		senderName (String): name of the sender
+		time (String): time that the announcement was sent
+		message (String): message of the announcement
+		team (String): team id of the team the announcement was sent it
+		edited (String): whether the announcement was edited or not
+		specialAnnouncement (String): whether the announcement is special or not
+*/
+
 public class Announcement implements Parcelable {
     private final String senderId, time;
     private String senderName, message, team, edited, specialAnnouncement;

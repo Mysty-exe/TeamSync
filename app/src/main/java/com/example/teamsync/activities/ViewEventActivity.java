@@ -94,6 +94,13 @@ public class ViewEventActivity extends Activity {
         declineBtn.setOnClickListener(v -> declineListener());
     }
 
+    /*
+        Updates event object with a participating player and sends it to the database
+
+        Returns:
+            (void)
+    */
+
     private void participateListener() {
         String participatingPlayers = event.getAccepted();
         if (participatingPlayers.isEmpty()) {
@@ -109,6 +116,13 @@ public class ViewEventActivity extends Activity {
         team.setEvents(events, true);
         attendanceBtns.setVisibility(View.GONE);
     }
+
+    /*
+        Updates event object with a declining player and sends it to the database
+
+        Returns:
+            (void)
+    */
 
     private void declineListener() {
         String decliningPlayers = event.getDeclined();

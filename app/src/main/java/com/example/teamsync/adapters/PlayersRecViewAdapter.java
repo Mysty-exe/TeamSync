@@ -103,12 +103,29 @@ public class PlayersRecViewAdapter extends RecyclerView.Adapter<PlayersRecViewAd
         }
     }
 
+    /*
+        Sets up text in confirm dialog
+
+        Returns:
+            (void)
+    */
+
     private void confirmDialog() {
         builder = new AlertDialog.Builder(context, R.style.DialogTheme);
         builder.setCancelable(true);
         builder.setTitle("Remove Player");
         builder.setMessage("Are you sure you want to remove this player?");
     }
+
+    /*
+        Opens up popupmenu menu and lets user remove players
+
+        Args:
+            v (View Object)
+            holder (PlayersRecViewAdapter.ViewHolder Object)
+        Returns:
+            (void)
+    */
 
     private void optionsListener(View v, PlayersRecViewAdapter.ViewHolder holder) {
         PopupMenu popup = new PopupMenu(context, v);

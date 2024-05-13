@@ -71,7 +71,15 @@ public class HomePageActivity extends AppCompatActivity {
         });
     }
 
+    /*
+        Sets up the user depending on if an account is in the device or not
+
+        Returns:
+            (void)
+    */
+
     private void setUpUser() {
+
         Credentials.Provider provider = null;
 //            Checks for the provider of the account
         try {
@@ -166,7 +174,16 @@ public class HomePageActivity extends AppCompatActivity {
         }
     }
 
+    /*
+        Asynchronous function that checks every 3 seconds if a user is in the account
+        Args:
+            event (Event)
+        Returns:
+            (void)
+        */
+
     private final Runnable runnable = new Runnable() {
+
         @Override
         public void run() {
             if (Database.app.currentUser() != null) {

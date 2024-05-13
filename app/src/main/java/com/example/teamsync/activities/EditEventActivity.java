@@ -87,6 +87,15 @@ public class EditEventActivity extends AppCompatActivity {
     }
 
     private void editEventListener(Event event) {
+
+        /*
+        Edits the event that has been passed into
+        Args:
+            event (Event)
+        Returns:
+            (void)
+        */
+
         boolean error = false;
 //            Ensures event name is not empty
         if (eventNameInputTxt.getText().toString().trim().isEmpty()) {

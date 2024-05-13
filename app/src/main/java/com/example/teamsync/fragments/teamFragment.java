@@ -99,6 +99,16 @@ public class teamFragment extends Fragment {
         return view;
     }
 
+    /*
+        Checks if any of the three (Coaches, Players, Parents) adapters are empty
+
+        Args:
+            context (Context Object)
+            view (View Object)
+        Returns:
+            (void)
+    */
+
     private void checkPeople() {
         if (team.getCoaches().isEmpty()) {
             coachesGroup.setVisibility(View.GONE);
@@ -118,6 +128,16 @@ public class teamFragment extends Fragment {
             parentsGroup.setVisibility(View.VISIBLE);
         }
     }
+
+    /*
+        Refreshes people in team from database
+
+        Args:
+            context (Context Object)
+            view (View Object)
+        Returns:
+            (void)
+    */
 
     private void refreshListener() {
         new Handler(Looper.getMainLooper()).post(() -> {

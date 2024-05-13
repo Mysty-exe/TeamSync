@@ -33,6 +33,16 @@ public class SignupActivity extends AppCompatActivity {
         goCredentials();
     }
 
+    /*
+        Replaces current fragment with the fragment in arguments
+
+        Args:
+            fragment (Fragment Object)
+            addBack (Boolean)
+        Returns:
+            (void)
+    */
+
     public void replaceFragment(Fragment fragment, boolean addBack) {
         if (addBack) { // Determines whether the user should be able to go back to the fragment
             fragmentManager.beginTransaction().replace(R.id.signupFragment, fragment).addToBackStack(null).commit();
@@ -40,6 +50,13 @@ public class SignupActivity extends AppCompatActivity {
             fragmentManager.beginTransaction().replace(R.id.signupFragment, fragment).commit();
         }
     }
+
+    /*
+        Goes straight to credentials fragment
+
+        Returns:
+            (void)
+    */
 
     private void goCredentials() {
         Fragment credentialsFragment = new credentialsFragment();

@@ -54,6 +54,15 @@ public class MainActivity extends AppCompatActivity {
     private TextInputEditText searchResults;
     private ImageView profileImg;
 
+    /*
+        Sets text in dialog message
+
+        Args:
+            email (String)
+        Returns:
+            (void)
+    */
+
     private void confirmParentDialog(String email) {
 //        Dialog popup that asks if an email is your parents
         builder = new AlertDialog.Builder(this, R.style.DialogTheme);
@@ -61,6 +70,15 @@ public class MainActivity extends AppCompatActivity {
         builder.setTitle("Add Parent");
         builder.setMessage("Is " + email + " your parent?");
     }
+
+    /*
+        Creates a dialog message
+
+        Args:
+            args (String)
+        Returns:
+            (void)
+    */
 
     private void dialog(String args) {
         confirmParentDialog(args);
@@ -167,6 +185,13 @@ public class MainActivity extends AppCompatActivity {
     public void onBackPressed () {
     }
 
+    /*
+        Checks for when the search bar has been used
+
+        Returns:
+            (void)
+    */
+
     private void searchWatcher() {
         searchResults.addTextChangedListener(new TextWatcher() {
             @Override
@@ -184,6 +209,12 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /*
+        Async function that checks every 0.1 seconds if a team has been added
+
+        Returns:
+            (void)
+    */
 
     private final Runnable runnable = new Runnable() {
         @Override
@@ -193,6 +224,15 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    /*
+        Gets list of teams based on the search bar
+
+        Args:
+            search (String)
+        Returns:
+            (ArrayList<String>)
+    */
+
     private ArrayList<String> getResults(String search) {
         if (search.isEmpty()) {
             return (ArrayList<String>) Database.getCurrentAcc().getTeamIds();
@@ -200,6 +240,15 @@ public class MainActivity extends AppCompatActivity {
         ArrayList<Team> searchTeams = Team.searchTeams(Database.getTeams(), search);
         return Team.getTeamIds(searchTeams);
     }
+
+    /*
+        Adds the team to the adapter and database
+
+        Args:
+            team (Team)
+        Returns:
+            (void)
+    */
 
     public void addTeam(Team team) {
         // Gets the list of teams from the database
@@ -253,6 +302,13 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /*
+        Switches to new activity based on which account type the user is
+
+        Returns:
+            (void)
+    */
+
     private void addTeamListener() {
         switch (Database.getCurrentAcc().getType()) { // Checks what type of account it is
             case "Coach":
@@ -266,6 +322,15 @@ public class MainActivity extends AppCompatActivity {
                 break;
         }
     }
+
+    /*
+        Opens up popupmenu
+
+        Args:
+            v (View Object)
+        Returns:
+            (void)
+    */
 
     private void profileListener(View v) {
         PopupMenu popup = new PopupMenu(MainActivity.this, v); // Opens up a little popup menu
@@ -287,6 +352,13 @@ public class MainActivity extends AppCompatActivity {
         inflater.inflate(R.menu.profile, popup.getMenu());
         popup.show();
     };
+
+    /*
+        Refreshes layout with teams straight from the database
+
+        Returns:
+            (void)
+    */
 
     private void refreshLayout() {
         new Handler(Looper.getMainLooper()).post(() -> {
@@ -325,6 +397,13 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /*
+        Checks if the teams is empty or not
+
+        Returns:
+            (void)
+    */
+
     private void checkTeams () {
         // Sets the "not found" group visible or not based on if there are any teams the account is in
         RelativeLayout notFoundGroup = findViewById(R.id.notFoundGroup);
@@ -339,6 +418,13 @@ public class MainActivity extends AppCompatActivity {
             }
         }
     }
+
+    /*
+        Checks if the user has any messages
+
+        Returns:
+            (void)
+    */
 
     private void checkMessages() {
         //        Checks if the account has any messages
